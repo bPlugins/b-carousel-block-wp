@@ -121,6 +121,10 @@ if ( function_exists( 'bicb_fs' ) ) {
 			 */
 			public function onInit(){
 				register_block_type( __DIR__ . '/build' );
+
+				// Core registers block.json scripts without a path, so local JSONs need this explicitly
+				wp_set_script_translations( 'bicb-carousel-editor-script', 'b-carousel-block', BICB_DIR_PATH . 'languages' );
+				wp_set_script_translations( 'bicb-carousel-view-script', 'b-carousel-block', BICB_DIR_PATH . 'languages' );
 			}
 
 			/**

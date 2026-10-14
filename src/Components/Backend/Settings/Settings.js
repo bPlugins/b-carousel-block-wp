@@ -43,7 +43,7 @@ const Settings = ({ attributes, setAttributes, setActiveIndex }) => {
 
 
 		<BlockControls>
-			<AlignmentToolbar value={alignment} onChange={val => setAttributes({ alignment: val })} describedBy={__('Carousel Alignment')} alignmentControls={[
+			<AlignmentToolbar value={alignment} onChange={val => setAttributes({ alignment: val })} describedBy={__('Carousel Alignment', 'b-carousel-block')} alignmentControls={[
 				{ title: __('Carousel in left', 'b-carousel-block'), align: 'left', icon: 'align-left' },
 				{ title: __('Carousel in center', 'b-carousel-block'), align: 'center', icon: 'align-center' },
 				{ title: __('Carousel in right', 'b-carousel-block'), align: 'right', icon: 'align-right' }

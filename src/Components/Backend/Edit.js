@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { __ } from '@wordpress/i18n';
+import { createInterpolateElement } from '@wordpress/element';
 import { withSelect } from '@wordpress/data';
 import { useBlockProps } from '@wordpress/block-editor';
 
@@ -46,7 +47,7 @@ const Edit = props => {
 							const { label, value, icon } = item;
 
 							return <div key={value} className='bicbLayout' onClick={() => setAttributes({ layout: value })}>
-								<span className='proBadge'>Pro</span>
+								<span className='proBadge'>{__('Pro', 'b-carousel-block')}</span>
 
 								{icon}
 
@@ -58,7 +59,7 @@ const Edit = props => {
 					<div className='proLayoutsNotice'>
 						{crownIcon}
 						<p>
-							{__('Masonry layout is available in the', 'b-carousel-block')} <a href={pricingUrl} target='_blank' rel='noopener noreferrer'>{__('PREMIUM VERSION', 'b-carousel-block')}</a>
+							{createInterpolateElement(__('Masonry layout is available in the <a>PREMIUM VERSION</a>', 'b-carousel-block'), { a: <a href={pricingUrl} target='_blank' rel='noopener noreferrer' /> })}
 						</p>
 					</div>
 				</div> :

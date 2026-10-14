@@ -1,13 +1,14 @@
+import { __ } from '@wordpress/i18n';
 import { Outlet, Link, useLocation } from 'react-router-dom';
 
 import Header from '../../../../bpl-tools/Admin/Header';
 
 const navigation = [
-	{ name: 'Welcome', href: '/welcome' },
-	{ name: 'Demos', href: '/demos' },
-	{ name: 'Pricing', href: '/pricing' },
-	{ name: 'Feature Comparison', href: '/feature-comparison' },
-	{ name: 'License Activation', href: '/activation' }
+	{ name: __('Welcome', 'b-carousel-block'), href: '/welcome' },
+	{ name: __('Demos', 'b-carousel-block'), href: '/demos' },
+	{ name: __('Pricing', 'b-carousel-block'), href: '/pricing' },
+	{ name: __('Feature Comparison', 'b-carousel-block'), href: '/feature-comparison' },
+	{ name: __('License Activation', 'b-carousel-block'), href: '/activation' }
 ];
 
 const Layout = (props) => {

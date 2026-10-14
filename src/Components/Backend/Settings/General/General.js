@@ -31,7 +31,7 @@ const General = ({ attributes, setAttributes, activeIndex, setActiveIndex, updat
 				action: 'none',
 				link: '',
 				caption: ''
-			}} ItemSettings={ItemSettings} itemLabel='Carousel' design='sortable' />
+			}} ItemSettings={ItemSettings} itemLabel={__('Carousel', 'b-carousel-block')} design='sortable' />
 		</PanelBody>
 
 

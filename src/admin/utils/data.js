@@ -11,8 +11,8 @@ export const dashboardInfo = (info) => {
 
 	return {
 		name: `Carousel Block${proSuffix}`,
-		displayName: `Carousel Block${proSuffix} - Responsive Image and Content Carousel`,
-		description: 'Create stunning carousels effortlessly with the Carousel Block. Showcase your images in an elegant carousel directly within the Gutenberg editor.',
+		displayName: `Carousel Block${proSuffix} - ${__('Responsive Image and Content Carousel', 'b-carousel-block')}`,
+		description: __('Create stunning carousels effortlessly with the Carousel Block. Showcase your images in an elegant carousel directly within the Gutenberg editor.', 'b-carousel-block'),
 		slug,
 		version,
 		isPremium,
@@ -40,15 +40,15 @@ export const dashboardInfo = (info) => {
 		},
 		licenseActiveNonce,
 		startButton: {
-			label: 'Start Now',
+			label: __('Start Now', 'b-carousel-block'),
 			url: startUrl
 		}
 	}
 }
 
 export const welcomeInfo = (adminUrl) => ({
-	keywords: ['Carousel', 'Effects', 'Lightbox'],
-	keywordsLabel: 'Features',
+	keywords: [__('Carousel', 'b-carousel-block'), __('Effects', 'b-carousel-block'), __('Lightbox', 'b-carousel-block')],
+	keywordsLabel: __('Features', 'b-carousel-block'),
 	gettingStarted: {
 		tabs: [
 			{
@@ -58,24 +58,24 @@ export const welcomeInfo = (adminUrl) => ({
 				steps: [
 					{
 						num: 1,
-						title: 'Add the Carousel Block',
-						body: 'Open the block editor on any post or page. Click the <strong>+</strong> icon in the top-left corner or type <strong>/Carousel</strong> to find and insert the Carousel block.',
-						link: { url: `${adminUrl}/post-new.php?post_type=page`, label: 'Open Editor' }
+						title: __('Add the Carousel Block', 'b-carousel-block'),
+						body: __('Open the block editor on any post or page. Click the <strong>+</strong> icon in the top-left corner or type <strong>/Carousel</strong> to find and insert the Carousel block.', 'b-carousel-block'),
+						link: { url: `${adminUrl}post-new.php?post_type=page`, label: __('Open Editor', 'b-carousel-block') }
 					},
 					{
 						num: 2,
-						title: 'Add Your Images',
-						body: 'Click the <strong>Upload</strong> or <strong>Media Library</strong> button inside the block to add your images. You can select multiple images at once to quickly populate the carousel.'
+						title: __('Add Your Images', 'b-carousel-block'),
+						body: __('Click the <strong>Upload</strong> or <strong>Media Library</strong> button inside the block to add your images. You can select multiple images at once to quickly populate the carousel.', 'b-carousel-block')
 					},
 					{
 						num: 3,
-						title: 'Configure Carousel Options',
-						body: 'Use the sidebar settings to customize <strong>loop</strong>, <strong>speed</strong>, <strong>autoplay</strong>, <strong>navigation</strong>, <strong>pagination</strong>, and choose from effects like <strong>Slide</strong>, <strong>Fade</strong>, or <strong>Creative</strong>.'
+						title: __('Configure Carousel Options', 'b-carousel-block'),
+						body: __('Use the sidebar settings to customize <strong>loop</strong>, <strong>speed</strong>, <strong>autoplay</strong>, <strong>navigation</strong>, <strong>pagination</strong>, and choose from effects like <strong>Slide</strong>, <strong>Fade</strong>, or <strong>Creative</strong>.', 'b-carousel-block')
 					},
 					{
 						num: 4,
-						title: 'Style & Publish',
-						body: 'Add captions, adjust responsive column settings for different devices, set image width and height, and customize caption typography and colors. Publish when ready.'
+						title: __('Style & Publish', 'b-carousel-block'),
+						body: __('Add captions, adjust responsive column settings for different devices, set image width and height, and customize caption typography and colors. Publish when ready.', 'b-carousel-block')
 					}
 				]
 			}
@@ -149,7 +149,7 @@ export const welcomeInfo = (adminUrl) => ({
 		}
 	],
 	changelogsLimit: 5,
-	changelogsReadMoreLabel: 'View More Changelogs',
+	changelogsReadMoreLabel: __('View More Changelogs', 'b-carousel-block'),
 	proFeatures: [
 		__('Display slide items in a masonry-style slider.', 'b-carousel-block'),
 		__('Open the slide image in the lightbox.', 'b-carousel-block'),
@@ -160,76 +160,76 @@ export const welcomeInfo = (adminUrl) => ({
 })
 
 export const demoInfo = {
-	allInOneLabel: 'See All Demos',
+	allInOneLabel: __('See All Demos', 'b-carousel-block'),
 	allInOneLink: '',
 	demos: [
 		{
-			title: 'Default Carousel',
+			title: __('Default Carousel', 'b-carousel-block'),
 			type: 'iframe',
 			url: 'https://bblockswp.com/demo/b-carousel-block-default/',
 			category: 'General'
 		},
 		{
-			title: 'Caption',
+			title: __('Caption', 'b-carousel-block'),
 			children: [
 				{
-					title: 'Caption',
+					title: __('Caption', 'b-carousel-block'),
 					type: 'iframe',
 					url: 'https://bblockswp.com/demo/b-carousel-block-caption/'
 				},
 				{
-					title: 'Caption on Hover',
+					title: __('Caption on Hover', 'b-carousel-block'),
 					type: 'iframe',
 					url: 'https://bblockswp.com/demo/b-carousel-block-caption-on-hover/'
 				},
 				{
-					title: 'Caption Center',
+					title: __('Caption Center', 'b-carousel-block'),
 					type: 'iframe',
 					url: 'https://bblockswp.com/demo/b-carousel-block-caption-center/'
 				},
 				{
-					title: 'Caption Bellow',
+					title: __('Caption Bellow', 'b-carousel-block'),
 					type: 'iframe',
 					url: 'https://bblockswp.com/demo/b-carousel-block-caption-bellow/'
 				}
 			]
 		},
 		{
-			title: 'Lightbox',
+			title: __('Lightbox', 'b-carousel-block'),
 			type: 'iframe',
 			url: 'https://bblockswp.com/demo/b-carousel-block-lightbox/',
 			category: 'Features'
 		},
 		{
-			title: 'Effect',
+			title: __('Effect', 'b-carousel-block'),
 			children: [
 				{
-					title: 'Fade Effect',
+					title: __('Fade Effect', 'b-carousel-block'),
 					type: 'iframe',
 					url: 'https://bblockswp.com/demo/b-carousel-block-fade-effect/'
 				},
 				{
-					title: 'Cube Effect',
+					title: __('Cube Effect', 'b-carousel-block'),
 					type: 'iframe',
 					url: 'https://bblockswp.com/demo/b-carousel-block-cube-effect/'
 				},
 				{
-					title: 'Creative Effect',
+					title: __('Creative Effect', 'b-carousel-block'),
 					type: 'iframe',
 					url: 'https://bblockswp.com/demo/b-carousel-block-creative-effect/'
 				},
 				{
-					title: 'Coverflow Effect',
+					title: __('Coverflow Effect', 'b-carousel-block'),
 					type: 'iframe',
 					url: 'https://bblockswp.com/demo/b-carousel-block-coverflow-effect/'
 				},
 				{
-					title: 'Flip Effect',
+					title: __('Flip Effect', 'b-carousel-block'),
 					type: 'iframe',
 					url: 'https://bblockswp.com/demo/b-carousel-block-flip-effect/'
 				},
 				{
-					title: 'Cards Effect',
+					title: __('Cards Effect', 'b-carousel-block'),
 					type: 'iframe',
 					url: 'https://bblockswp.com/demo/b-carousel-block-cards-effect/'
 				}
@@ -248,10 +248,10 @@ export const pricingInfo = {
 		null
 	],
 	button: {
-		label: 'Buy Now ➜'
+		label: __('Buy Now ➜', 'b-carousel-block')
 	},
 	featured: {
 		selected: 3, // choose from licenses item
-		text: 'Best Value'
+		text: __('Best Value', 'b-carousel-block')
 	}
 }

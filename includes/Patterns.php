@@ -38,12 +38,16 @@ class Patterns{
 
 		// Register Pattern
 		if ( !empty( $patterns ) ) {
+			$labels = $this->getPatternLabels();
+
 			foreach ( $patterns as $pattern ) {
 				if ( function_exists( 'register_block_pattern' ) ) {
+					$label = $labels[ $pattern['name'] ] ?? [];
+
 					register_block_pattern( $pattern['name'], [
-						'title'			=> $pattern['title'],
+						'title'			=> $label['title'] ?? $pattern['title'],
 						'content'		=> $pattern['content'],
-						'description'	=> $pattern['description'],
+						'description'	=> $label['description'] ?? $pattern['description'],
 						'categories'	=> [ 'bicbPattern' ],
 						'keywords'		=> $pattern['keywords'],
 						'blockTypes'	=> $pattern['blockTypes'],
@@ -52,6 +56,36 @@ class Patterns{
 				}
 			}
 		}
+	}
+
+	/**
+	 * Translatable titles and descriptions for the patterns in patterns.json, keyed by pattern name.
+	 *
+	 * @return array
+	 */
+	private function getPatternLabels() {
+		return [
+			'bicb-patterns/default'			=> [
+				'title'			=> __( 'Carousel- Default', 'b-carousel-block' ),
+				'description'	=> __( 'Carousel Default skin', 'b-carousel-block' )
+			],
+			'bicb-patterns/caption'			=> [
+				'title'			=> __( 'Carousel- Caption', 'b-carousel-block' ),
+				'description'	=> __( 'Carousel with Caption', 'b-carousel-block' )
+			],
+			'bicb-patterns/center-caption'	=> [
+				'title'			=> __( 'Carousel- Center Caption', 'b-carousel-block' ),
+				'description'	=> __( 'Carousel with center caption', 'b-carousel-block' )
+			],
+			'bicb-patterns/fade'			=> [
+				'title'			=> __( 'Carousel- Fade', 'b-carousel-block' ),
+				'description'	=> __( 'Carousel Fade effect', 'b-carousel-block' )
+			],
+			'bicb-patterns/creative'		=> [
+				'title'			=> __( 'Carousel- Creative', 'b-carousel-block' ),
+				'description'	=> __( 'Carousel Creative effect', 'b-carousel-block' )
+			]
+		];
 	}
 }
 new Patterns();

@@ -12,13 +12,14 @@
 		"format": "wp-scripts format",
 		"start": "wp-scripts start --webpack-copy-php",
 		"build": "wp-scripts build --webpack-copy-php",
-		"i18n-pot": "wp i18n make-pot . languages/carousel-block.pot --exclude=\"src\" && cp ./languages/carousel-block.pot ./languages/carousel-block-en_US.po",
+		"clean:cache": "rm -rf node_modules/.cache/babel-loader languages/b-carousel-block-js.pot",
+		"i18n-pot": "node ../bpl-tools/i18n/normalize-js-pot.js b-carousel-block && wp i18n make-pot . languages/b-carousel-block.pot --exclude=\"src\" --merge=languages/b-carousel-block-js.pot && cp ./languages/b-carousel-block.pot ./languages/b-carousel-block-en_US.po",
 		"i18n-json": "wp i18n make-json languages/ --no-purge",
 		"i18n-mo": "wp i18n make-mo languages/",
 		"i18n": "npm run i18n-pot && npm run i18n-json && npm run i18n-mo",
 		"plugin-zip": "wp-scripts plugin-zip",
 		"zip": "zip -r b-carousel-block.zip build includes languages public vendor index.php plugin.php readme.txt",
-		"bundle": "gulp clean && npm run lint && npm run build && npm run i18n && find . -name '.DS_Store' -delete && npm run zip"
+		"bundle": "gulp clean && npm run clean:cache && npm run lint && npm run build && npm run i18n && find . -name '.DS_Store' -delete && npm run zip"
 	},
 	"dependencies": {
 		"immer": "^10.1.1",
