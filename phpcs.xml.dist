@@ -1,0 +1,48 @@
+<?xml version="1.0"?>
+<ruleset name="Carousel Block">
+	<description>The WordPress coding-standard rules a WordPress.org review checks (security, database, i18n, prefixes, WordPress and PHP function use) plus PHP 7.4 compatibility. Formatting rules are left out.</description>
+
+	<!-- Sniff the shipping tree. `phpcs` with no arguments uses this. -->
+	<file>.</file>
+
+	<exclude-pattern>*/node_modules/*</exclude-pattern>
+	<exclude-pattern>*/vendor/*</exclude-pattern>
+	<exclude-pattern>*/tests/*</exclude-pattern>
+	<exclude-pattern>*/src/*</exclude-pattern>
+	<exclude-pattern>*.asset.php</exclude-pattern>
+	<exclude-pattern>*/languages/*</exclude-pattern>
+
+	<arg name="extensions" value="php"/>
+	<arg name="colors"/>
+	<arg value="sp"/>
+	<arg name="parallel" value="8"/>
+
+	<config name="minimum_wp_version" value="6.5"/>
+	<config name="testVersion" value="7.4-"/>
+
+	<rule ref="WordPress.Security"/>
+	<rule ref="WordPress.DB"/>
+	<rule ref="WordPress.WP"/>
+	<rule ref="WordPress.PHP">
+		<!-- House style -->
+		<exclude name="WordPress.PHP.YodaConditions"/>
+	</rule>
+	<rule ref="WordPress.NamingConventions.PrefixAllGlobals">
+		<properties>
+			<property name="prefixes" type="array">
+				<element value="bicb"/>
+				<element value="BICB"/>
+			</property>
+		</properties>
+	</rule>
+	<rule ref="WordPress.WP.I18n">
+		<properties>
+			<property name="text_domain" type="array">
+				<element value="b-carousel-block"/>
+			</property>
+		</properties>
+	</rule>
+
+	<!-- Everything newer than the declared minimum PHP is an error -->
+	<rule ref="PHPCompatibilityWP"/>
+</ruleset>

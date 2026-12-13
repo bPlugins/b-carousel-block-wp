@@ -1,4 +1,4 @@
-import { sanitizeHTML } from '../../../../bpl-tools/utils/common';
+import { sanitizeHTML, sanitizeURL } from '../../../../bpl-tools/utils/common';
 
 import { getImageAnimationProps } from '../../ImageAnimation';
 
@@ -19,9 +19,12 @@ const Slide = (props) => {
 		return isBackend ? <div className={`${className} content empty`} {...restProps}>{emptyText}</div> : null;
 	}
 
-	// The caption sits on the image, so the whole item is the link. Any other click action (e.g. one saved by the Premium version) renders a plain item
-	return ('link' === action && link) ?
-		<a className={className} href={link} target={elements?.linkNewTab ? '_blank' : '_self'} rel='noreferrer' {...restProps}>
+	// The caption sits on the image, so the whole item is the link. Any other click action (e.g. one saved by the Premium version) renders a plain item.
+	// Only http, https, mailto, tel and relative links: a saved javascript: or data: link renders a plain item too
+	const safeLink = 'link' === action ? sanitizeURL(link) : null;
+
+	return safeLink ?
+		<a className={className} href={safeLink} target={elements?.linkNewTab ? '_blank' : '_self'} rel='noreferrer' {...restProps}>
 			<SlideItem {...props} />
 		</a> :
 		<div className={className} {...restProps}>

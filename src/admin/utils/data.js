@@ -115,7 +115,10 @@ export const welcomeInfo = (adminUrl) => ({
 				'<strong>Improvement:</strong> While Carousel Block Pro is active, the free plugin stays idle and says so on the Plugins screen. It never deactivates Pro or itself.',
 				'<strong>Improvement:</strong> The license activation screen is no longer part of the free plugin.',
 				'<strong>Removed:</strong> The empty English (en_US) language files.',
-				'<strong>Readme:</strong> New External services section, build steps naming the exact source of each release, and tested up to WordPress 7.2.'
+				'<strong>Readme:</strong> New External services section, build steps naming the exact source of each release, and tested up to WordPress 7.2.',
+				'<strong>Security:</strong> A slide link now has to be a web, email, phone or relative address; a saved javascript: or data: link no longer becomes a link.',
+				'<strong>Security:</strong> Arrow and pagination sizes, the arrow border width and the custom positions are checked before they go into the carousel\'s styles, so they can no longer add other CSS to the page.',
+				'<strong>Fix:</strong> With "delete data" on, deleting the plugin no longer deletes the carousels saved with Carousel Block Pro.'
 			]
 		},
 		{

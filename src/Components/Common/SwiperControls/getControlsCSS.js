@@ -16,9 +16,14 @@
 
 import { mobileBreakpoint, tabBreakpoint } from '../../../../../bpl-tools/utils/data';
 import { getBorderCSS, isValidCSS } from '../../../../../bpl-tools/utils/getCSS';
+import { sanitizeCSSValue } from '../../../../../bpl-tools/utils/common';
 import { DEVICES, getControlsLayout, getDeviceBox, getDeviceThumbs, getDeviceValue, getPagination2Layout } from './resolveControls';
 
 const BAND_GAP = '16px';
+
+// A saved value printed straight into the rules below: it must stay one CSS value (no ; { } < > \ or url()), or the fallback is used.
+// The attribute itself is left as saved
+const cssValue = (value, fallback = '') => sanitizeCSSValue(value) || fallback;
 
 const num = (value, fallback) => {
 	const n = parseFloat(value);
@@ -29,9 +34,9 @@ const num = (value, fallback) => {
 const getThumbBox = (thumbs = {}) => {
 	const { width, height, activeScale } = thumbs || {};
 	const scale = Math.max(1, num(activeScale, 1));
-	const w = width || '64px';
-	const h = height || `calc(${w} * .625)`;
-	const isCustom = !!width || !!height || 1 !== scale;
+	const w = cssValue(width, '64px');
+	const h = cssValue(height, `calc(${w} * .625)`);
+	const isCustom = !!cssValue(width) || !!cssValue(height) || 1 !== scale;
 
 	return {
 		height: isCustom ? `calc(${h} * ${scale} + 4px)` : '44px',
@@ -147,7 +152,7 @@ const getPagLookCSS = (pagSl, pag = {}, type, isDynamic, isMain) => {
 		// A scaled-up active card needs that much more room inside a scrolling strip, or the strip clips it and its ring
 		...('thumbs' === type && 1 < num(thumbs?.activeScale, 1) ? [`--bicb-thumb-pad: calc(var(--bicb-thumb-w, 64px) * ${((num(thumbs.activeScale, 1) - 1) / 2).toFixed(3)} + 6px);`] : []),
 		// Declared on the pagination element, so it reads the --bicb-accent the hook copies there from the active slide
-		useAccent ? `--bicb-pag-active: var(--bicb-accent, ${colors?.activeColor || '#146ef5'});` : ''
+		useAccent ? `--bicb-pag-active: var(--bicb-accent, ${cssValue(colors?.activeColor, '#146ef5')});` : ''
 	].join(' ').trim();
 
 	return `
@@ -158,10 +163,13 @@ const getPagLookCSS = (pagSl, pag = {}, type, isDynamic, isMain) => {
 	`;
 }
 
-const getBoxCSS = (box = {}) => ['top', 'right', 'bottom', 'left'].map(side => `${side}: ${box?.[side] || 'auto'};`).join(' ');
+const getBoxCSS = (box = {}) => ['top', 'right', 'bottom', 'left'].map(side => `${side}: ${cssValue(box?.[side], 'auto')};`).join(' ');
 
 // A custom-placed strip may not run past the far edge: cap it at the wrapper minus its own left/right offsets
-const offset = v => v && 'auto' !== v ? `(${v})` : '0px';
+const offset = v => {
+	const value = cssValue(v);
+	return value && 'auto' !== value ? `(${value})` : '0px';
+}
 const getCapCSS = (box = {}) => `max-width: calc(100% - ${offset(box?.left)} - ${offset(box?.right)});`;
 
 // Room an overflowing strip leaves for an arrow group on the same outside edge (arrows' row = 2 buttons + 8px gap, then the 12px gutter)
@@ -201,8 +209,8 @@ const getControlsCSS = ({ selector = '.bicbSlider', navigation = {}, pagination 
 	const { inDesktop: pagDesk = true, inTablet: pagTab = true, inMobile: pagMob = true, size: rawPagSize, colors: pagColors = {}, border = {}, customPosition: pagCustom = {}, thumbs, tabsSubtitle } = pagination || {};
 
 	// An emptied size control would otherwise produce `calc( + 16px)`
-	const navSize = rawNavSize || '40px';
-	const pagSize = rawPagSize || '12px';
+	const navSize = cssValue(rawNavSize, '40px');
+	const pagSize = cssValue(rawPagSize, '12px');
 	const isNumBox = !!(pagColors?.bg || pagColors?.activeBg);
 	const pagHeightFor = device => getPagHeight(layouts[device].pagType, pagSize, { thumbs: getDeviceThumbs(thumbs, device), subtitle: tabsSubtitle, isBox: isNumBox });
 	const pagWidthFor = device => getPagWidth(layouts[device].pagType, pagSize, { thumbs: getDeviceThumbs(thumbs, device) });
@@ -217,7 +225,7 @@ const getControlsCSS = ({ selector = '.bicbSlider', navigation = {}, pagination 
 
 	// Second pagination: its own size and colours on its element (the shared scss reads the same variables)
 	const { inDesktop: pag2Desk = true, inTablet: pag2Tab = true, inMobile: pag2Mob = true, size: rawPag2Size, colors: pag2Colors = {}, border: pag2Border = {}, customPosition: pag2Custom = {}, thumbs: pag2Thumbs, tabsSubtitle: pag2Subtitle } = pagination2 || {};
-	const pag2Size = rawPag2Size || '14px';
+	const pag2Size = cssValue(rawPag2Size, '14px');
 	const isNum2Box = !!(pag2Colors?.bg || pag2Colors?.activeBg);
 	const secondFor = (device, isOn) => pag2 ? { layout: pag2, height: getPagHeight(pag2.type, pag2Size, { thumbs: getDeviceThumbs(pag2Thumbs, device), subtitle: pag2Subtitle, isBox: isNum2Box }), width: getPagWidth(pag2.type, pag2Size, { thumbs: getDeviceThumbs(pag2Thumbs, device) }), isOn } : null;
 
@@ -248,7 +256,7 @@ const getControlsCSS = ({ selector = '.bicbSlider', navigation = {}, pagination 
 		${isValidCSS('--bicb-nav-hover-color', hoverColors?.color)}
 		${isValidCSS('--bicb-nav-hover-bg', hoverColors?.bg)}
 		${isValidCSS('--bicb-nav-hover-border', hoverColors?.border)}
-		--bicb-nav-border-width: ${isBordered ? (borderWidth || '1px') : '0px'};
+		--bicb-nav-border-width: ${isBordered ? cssValue(borderWidth, '1px') : '0px'};
 		--bicb-nav-radius: ${radius};
 		${'center-split' === navPos ? isValidCSS('--bicb-nav-split-gap', getDeviceValue(splitGap, 'desktop')) : ''}
 	` : '';

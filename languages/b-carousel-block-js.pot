@@ -887,6 +887,10 @@ msgid "Everything below is ready to use on this site."
 msgstr ""
 
 #: build/index.js:1
+msgid "Start Now"
+msgstr ""
+
+#: build/index.js:1
 msgid "Image & Content Carousels"
 msgstr ""
 
@@ -902,10 +906,6 @@ msgstr ""
 msgid ""
 "Plain, Circle and Square arrows, and Bullets, Pills, Fraction and Progress "
 "Bar pagination, in many positions."
-msgstr ""
-
-#: build/index.js:1
-msgid "Start Now"
 msgstr ""
 
 #: build/index.js:1

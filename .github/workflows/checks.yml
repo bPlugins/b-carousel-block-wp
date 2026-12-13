@@ -1,0 +1,351 @@
+name: Checks
+
+# Quality gates for every push to main and every pull request. They check what the zip
+# ships: .github/actions/ship-tree reduces the checkout to the entries package.json "zip"
+# lists (plus .github and phpcs.xml.dist), so the source and dev files are not checked as
+# if they shipped. Nothing here deploys or tags anything.
+#
+# Gates (all blocking):
+#   lint          php -l on every PHP file, PHP 7.4 and 8.3
+#   lint          phpcs.xml.dist: the WordPress rules a review checks (security, database, i18n,
+#                 bicb prefix, WordPress/PHP functions) + PHPCompatibilityWP 7.4+
+#   lint          Version header = BICB_VERSION = readme Stable tag = block.json version
+#   plugin-check  WordPress.org's official Plugin Check (errors only)
+#   guidelines    .github/compliance/guidelines.py: no Pro or licence code, every outside host
+#                 described in the readme, readme links, header/readme, code, zip, i18n, Freemius
+#   wpcli         WP-CLI smoke: install WP, activate, fire hooks, render the block, load pages,
+#                 deactivate/re-activate, uninstall (keeps Pro's carousel posts); fail on ANY PHP
+#                 error from the plugin in debug.log
+#   build         the source builds from package-lock.json and the bpl-tools tag named in
+#                 readme.txt, with ESLint clean, and makes the same files as the committed build/
+#
+# wp-env runs on PHP 7.4 again: .github/actions/wp-env rebuilds the Debian 11
+# based wordpress:php7.4 image against archive.debian.org before starting.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read   # cs2pr annotations only need the job log
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  SLUG: b-carousel-block
+  MAIN_FILE: index.php
+
+jobs:
+  # ---------------------------------------------------------------------------
+  lint:
+    name: PHP lint + coding standards (PHP ${{ matrix.php }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['7.4', '8.3']
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: ${{ env.SLUG }}
+          persist-credentials: false
+
+      - name: Reduce to the shipping tree
+        uses: ./b-carousel-block/.github/actions/ship-tree   # literal: `uses` can't take an expression
+        with:
+          slug: ${{ env.SLUG }}
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          coverage: none
+          tools: composer:v2, cs2pr
+
+      - name: Version header = BICB_VERSION = readme Stable tag = block.json version
+        if: matrix.php == '7.4'
+        working-directory: ${{ env.SLUG }}
+        run: |
+          HEADER=$(grep -m1 -iE '^\s*\*?\s*Version:' "$MAIN_FILE" | sed -E 's/.*Version:\s*//' | tr -d '\r ')
+          STABLE=$(grep -m1 -iE '^\s*Stable tag:' readme.txt | sed -E 's/.*Stable tag:\s*//' | tr -d '\r ')
+          # BICB_VERSION cache-busts the assets; a stale one ships old CSS/JS
+          CONST=$(grep -m1 -E "define\( *'BICB_VERSION'" "$MAIN_FILE" | grep -oE "'[0-9]+\.[0-9]+\.[0-9]+'" | tr -d "'")
+          BLOCK=$(python3 -c 'import json; print(json.load(open("build/block.json")).get("version", ""))')
+          echo "Version: $HEADER · Stable tag: $STABLE · BICB_VERSION: $CONST · block.json: $BLOCK"
+          [ -n "$HEADER" ] && [ "$HEADER" = "$STABLE" ] || { echo "::error::$MAIN_FILE Version ($HEADER) and readme.txt Stable tag ($STABLE) differ"; exit 1; }
+          [ "$CONST" = "$HEADER" ] || { echo "::error::BICB_VERSION ($CONST) differs from the Version header ($HEADER)"; exit 1; }
+          [ "$BLOCK" = "$HEADER" ] || { echo "::error::build/block.json version ($BLOCK) differs from the Version header ($HEADER)"; exit 1; }
+          echo "version=$HEADER" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: php -l every PHP file
+        working-directory: ${{ env.SLUG }}
+        run: |
+          set -o pipefail
+          find . -type f -name '*.php' -not -path '*/node_modules/*' -print0 \
+            | xargs -0 -n1 -P4 php -l 2>&1 | { grep -v '^No syntax errors' || true; } | tee lint.txt
+          if grep -q 'error' lint.txt; then echo "::error::PHP syntax errors on ${{ matrix.php }} (see above)"; exit 1; fi
+          echo "php -l clean on PHP ${{ matrix.php }}"
+
+      - name: Install PHPCS standards
+        if: matrix.php == '7.4'
+        run: |
+          composer global config --no-interaction allow-plugins.dealerdirect/phpcodesniffer-composer-installer true
+          composer global require --no-interaction --no-progress \
+            wp-coding-standards/wpcs:^3 \
+            phpcompatibility/phpcompatibility-wp:^2 \
+            dealerdirect/phpcodesniffer-composer-installer:^1
+          echo "$(composer global config bin-dir --absolute --quiet)" >> "$GITHUB_PATH"
+
+      # ignore_warnings_on_exit: phpcs exits 1 on warnings alone, which pipefail would turn into a failure.
+      - name: Coding standards + PHP 7.4 compatibility (phpcs.xml.dist)
+        if: matrix.php == '7.4'
+        working-directory: ${{ env.SLUG }}
+        run: |
+          set -o pipefail
+          phpcs -q --runtime-set ignore_warnings_on_exit 1 --report=checkstyle | cs2pr --graceful-warnings
+          echo "phpcs clean"
+
+  # ---------------------------------------------------------------------------
+  plugin-check:
+    name: WordPress Plugin Check
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: ${{ env.SLUG }}
+          persist-credentials: false
+
+      - name: Reduce to the shipping tree
+        uses: ./b-carousel-block/.github/actions/ship-tree   # literal: `uses` can't take an expression
+        with:
+          slug: ${{ env.SLUG }}
+
+      - name: Run Plugin Check
+        uses: WordPress/plugin-check-action@v1
+        with:
+          build-dir: ./${{ env.SLUG }}
+          slug: ${{ env.SLUG }}
+          ignore-warnings: true          # .org review blocks on errors; warnings are advisory
+          exclude-directories: node_modules,tests
+          exclude-files: phpcs.xml.dist   # CI-only; not in the zip
+
+  # ---------------------------------------------------------------------------
+  guidelines:
+    name: WordPress.org guidelines
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: ${{ env.SLUG }}
+    # Every step runs even when an earlier one fails, so one run lists everything to fix.
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: ${{ env.SLUG }}
+          persist-credentials: false
+
+      - name: Reduce to the shipping tree
+        uses: ./b-carousel-block/.github/actions/ship-tree   # literal: `uses` can't take an expression
+        with:
+          slug: ${{ env.SLUG }}
+
+      - name: No Pro or licence code in the free build (guideline 5)
+        if: ${{ !cancelled() }}
+        run: python3 .github/compliance/guidelines.py trialware
+
+      - name: Every outside host is described in the readme (guidelines 6, 7, 9)
+        if: ${{ !cancelled() }}
+        run: python3 .github/compliance/guidelines.py hosts
+
+      - name: No broken links in the readme (guideline 12)
+        if: ${{ !cancelled() }}
+        run: python3 .github/compliance/guidelines.py links --main "$MAIN_FILE"
+
+      - name: Plugin header and readme.txt agree, versions and requirements (guidelines 1, 12, 15)
+        if: ${{ !cancelled() }}
+        run: python3 .github/compliance/guidelines.py readme --main "$MAIN_FILE" --free
+
+      - name: No code the review team rejects (guidelines 8, 11, security and structure)
+        if: ${{ !cancelled() }}
+        run: python3 .github/compliance/guidelines.py code --free
+
+      - name: The zip holds only what should ship (guidelines 1, 4, 13, blocks)
+        if: ${{ !cancelled() }}
+        run: python3 .github/compliance/guidelines.py package --free
+
+      - name: Text domains, and .pot up to date with the code
+        if: ${{ !cancelled() }}
+        run: python3 .github/compliance/guidelines.py i18n --free
+
+      - name: Freemius SDK set up as WordPress.org and the SDK expect
+        if: ${{ !cancelled() }}
+        run: python3 .github/compliance/guidelines.py freemius --main "$MAIN_FILE" --free
+
+  # ---------------------------------------------------------------------------
+  wpcli:
+    name: WP-CLI smoke test (PHP ${{ matrix.php }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['7.4', '8.3']
+    env:
+      WP_ENV: npx -y @wordpress/env@10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: ${{ env.SLUG }}
+          persist-credentials: false
+
+      - name: Reduce to the shipping tree
+        uses: ./b-carousel-block/.github/actions/ship-tree   # literal: `uses` can't take an expression
+        with:
+          slug: ${{ env.SLUG }}
+
+      - name: Start WordPress (wp-env, PHP ${{ matrix.php }})
+        uses: ./b-carousel-block/.github/actions/wp-env   # literal: `uses` can't take an expression
+        with:
+          php: ${{ matrix.php }}
+          slug: ${{ env.SLUG }}
+
+      - name: Activate the plugin
+        run: |
+          wp() { $WP_ENV run cli wp "$@"; }
+          wp core version
+          wp plugin deactivate "$SLUG" || true
+          wp plugin activate "$SLUG"
+          wp plugin get "$SLUG" --fields=name,version,status
+
+      - name: Exercise the site with the plugin active
+        run: |
+          wp() { $WP_ENV run cli wp "$@"; }
+          wp eval 'do_action( "admin_init" ); echo "admin_init ok\n";'
+          wp eval 'do_action( "rest_api_init" ); echo "rest_api_init ok\n";'
+          wp eval '$t = WP_Block_Type_Registry::get_instance()->get_registered( "bicb/carousel" ); echo $t ? "bicb/carousel registered\n" : "bicb/carousel missing\n"; exit( $t ? 0 : 1 );'
+          # A post with the block, so render.php runs on the front end
+          POST_ID=$(wp post create --post_type=post --post_status=publish --post_title='CI smoke post' \
+            --post_content='<!-- wp:bicb/carousel {"layout":"default","carousels":[{"image":{"url":"https://example.com/a.jpg"},"action":"link","link":"https://example.com/"}]} /-->' \
+            --porcelain | grep -oE '^[0-9]+$' | tail -n1)
+          echo "smoke post id: $POST_ID"
+          curl -sfS -o /dev/null -w "front page: %{http_code}\n" http://localhost:8888/
+          curl -sfS "http://localhost:8888/?p=$POST_ID" > post.html
+          grep -q 'bicbCarousel-' post.html && echo "bicb/carousel rendered on the post page" \
+            || { echo "::error::bicb/carousel did not render on the smoke post"; exit 1; }
+          curl -sfS -o /dev/null -w "REST index: %{http_code}\n" "http://localhost:8888/?rest_route=/"
+          wp eval --user=admin '$r = rest_do_request( new WP_REST_Request( "GET", "/wp/v2/block-types/bicb/carousel" ) ); echo "block type REST: ", $r->get_status(), "\n"; exit( $r->is_error() ? 1 : 0 );'
+
+      - name: Deactivate + re-activate (hooks must be idempotent)
+        run: |
+          wp() { $WP_ENV run cli wp "$@"; }
+          wp plugin deactivate "$SLUG"
+          wp plugin activate "$SLUG"
+
+      # With "delete data" on, uninstalling the free plugin removes its options but keeps the
+      # carousel posts: the 'bicb' post type belongs to Carousel Block Pro.
+      - name: Uninstall keeps Pro's carousel posts
+        run: |
+          wp() { $WP_ENV run cli wp "$@"; }
+          wp eval 'update_option( "bicb_options", [ "delete_data_on_uninstall" => true ] );'
+          CAROUSEL_ID=$(wp post create --post_type=bicb --post_status=publish --post_title='Pro carousel' --porcelain | grep -oE '^[0-9]+$' | tail -n1)
+          wp plugin deactivate "$SLUG"
+          wp plugin uninstall "$SLUG" --skip-delete
+          if wp option get bicb_options >/dev/null 2>&1; then echo "::error::bicb_options survived the uninstall"; exit 1; fi
+          [ "$(wp post get "$CAROUSEL_ID" --field=post_type)" = "bicb" ] || { echo "::error::uninstalling the free plugin deleted a 'bicb' post"; exit 1; }
+          echo "options removed, carousel post $CAROUSEL_ID kept"
+          wp plugin activate "$SLUG"
+
+      - name: Fail on PHP errors in debug.log
+        run: |
+          $WP_ENV run cli --env-cwd=wp-content cat debug.log > wp-debug.log 2>/dev/null || true
+          if [ -s wp-debug.log ]; then echo "::group::wp-content/debug.log"; cat wp-debug.log; echo "::endgroup::"; else echo "debug.log is empty"; fi
+          BAD=$(grep -iE "PHP (Fatal|Parse|Warning|Notice|Deprecated)" wp-debug.log | grep "plugins/$SLUG/" || true)
+          if [ -n "$BAD" ]; then
+            echo "$BAD"
+            echo "::error::The plugin wrote PHP errors/warnings/notices to debug.log on PHP ${{ matrix.php }}"
+            exit 1
+          fi
+          echo "No PHP errors from plugins/$SLUG/ on PHP ${{ matrix.php }}"
+
+      - name: Container logs
+        if: failure()
+        run: $WP_ENV logs all --watch=false || true
+
+      - name: Upload debug log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-debug-log-php${{ matrix.php }}
+          path: wp-debug.log
+          if-no-files-found: ignore
+          retention-days: 7
+
+  # ---------------------------------------------------------------------------
+  build:
+    name: Build from source
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: ${{ env.SLUG }}
+          persist-credentials: false
+
+      # The source imports ../bpl-tools; readme.txt names the bpl-tools release it was built with
+      - name: Which bpl-tools release the readme names
+        id: tools
+        run: |
+          TAG=$(grep -oE 'github\.com/bPlugins/bpl-tools/tree/v[0-9]+\.[0-9]+\.[0-9]+' "$SLUG/readme.txt" | head -1 | sed 's|.*/tree/||')
+          [ -n "$TAG" ] || { echo "::error file=readme.txt::readme.txt names no bpl-tools release (github.com/bPlugins/bpl-tools/tree/vX.Y.Z)"; exit 1; }
+          echo "bpl-tools $TAG"
+          echo "ref=$TAG" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@v4
+        with:
+          repository: bPlugins/bpl-tools
+          ref: ${{ steps.tools.outputs.ref }}
+          path: bpl-tools
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      # The plugin installs exactly what package-lock.json records. bpl-tools commits no lock file,
+      # and its own package.json has a peer-dependency conflict, so it needs --legacy-peer-deps.
+      - name: Install
+        run: |
+          (cd "$SLUG" && npm ci --no-audit --no-fund --ignore-scripts)
+          (cd bpl-tools && npm install --legacy-peer-deps --omit=dev --no-audit --no-fund --ignore-scripts --no-package-lock)
+
+      - name: ESLint
+        working-directory: ${{ env.SLUG }}
+        run: npm run lint
+
+      - name: Build
+        working-directory: ${{ env.SLUG }}
+        run: npx wp-scripts build --webpack-copy-php
+
+      # A file that appears or disappears means build/ was not rebuilt and committed. Contents
+      # always differ a little: webpack's module ids hash each module's path, and bpl-tools'
+      # dependencies are not locked, so those differences only go to the run summary.
+      - name: Same files as the committed build/
+        working-directory: ${{ env.SLUG }}
+        run: |
+          STATUS=$(git status --porcelain -uall -- build)
+          ADDED=$(echo "$STATUS" | grep -E '^\?\? ' | grep -vE '\.LICENSE\.txt$' | cut -c4- || true)
+          GONE=$(echo "$STATUS" | grep -E '^ D ' | cut -c4- || true)
+          EDITED=$(echo "$STATUS" | grep -cE '^ M ' || true)
+          for f in $ADDED; do echo "::error file=$f::A fresh build makes $f, which is not committed: run npm run build and commit build/"; done
+          for f in $GONE; do echo "::error file=$f::A fresh build no longer makes $f: remove it from build/ or check src/"; done
+          { echo "### Fresh build (bpl-tools ${{ steps.tools.outputs.ref }})"
+            echo "- new files: $(echo "$ADDED" | grep -c . || true), missing files: $(echo "$GONE" | grep -c . || true)"
+            echo "- $EDITED committed files differ in content (module ids and unlocked bpl-tools dependencies)"
+          } >> "$GITHUB_STEP_SUMMARY"
+          [ -z "$ADDED$GONE" ]

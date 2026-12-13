@@ -240,6 +240,9 @@ You can post your questions on the [support forum here](https://wordpress.org/su
 * **Improvement:** The license activation screen is no longer part of the free plugin.
 * **Removed:** The empty English (en_US) language files.
 * **Readme:** New External services section, build steps naming the exact source of each release, and tested up to WordPress 7.2.
+* **Security:** A slide link now has to be a web, email, phone or relative address; a saved javascript: or data: link no longer becomes a link.
+* **Security:** Arrow and pagination sizes, the arrow border width and the custom positions are checked before they go into the carousel's styles, so they can no longer add other CSS to the page.
+* **Fix:** With "delete data" on, deleting the plugin no longer deletes the carousels saved with Carousel Block Pro.
 
 = 1.2.3 - 07 Jun 2026 =
 * **Update:** SDK
@@ -351,8 +354,8 @@ Loads ready-made carousel patterns into the Template Library in the block editor
 = Usage tracking (Freemius Lite: wp.freemius.com and api.bplugins.com) =
 Optional and off by default. After activation an administrator sees an opt-in screen; nothing about your site is sent if they click **Skip**. They can opt out later from the plugin's row on the Plugins screen.
 
-* **When:** Only after an administrator clicks **Allow & Continue** on the opt-in screen. Their browser then sends the opt-in to wp.freemius.com, and from then on your web server tells api.bplugins.com (which passes it on to Freemius, the service bPlugins sells the Pro plugin through) when the plugin is activated or deactivated.
-* **Data sent:** With the opt-in: the administrator's first and last name and email address, the site's name, site address and admin address, the WordPress, PHP and plugin versions, an anonymous ID for the site, and whether they allowed marketing emails. With each activation: the site address, name and language, the WordPress, PHP, plugin and SDK versions, and the anonymous ID. With each deactivation: the anonymous ID.
+* **When:** Only after an administrator clicks **Allow & Continue** on the opt-in screen. Their browser then sends the opt-in to wp.freemius.com. From then on your web server contacts api.bplugins.com (which passes it on to Freemius, the service bPlugins sells the Pro plugin through): once right after the opt-in, to load the Freemius account that was just created; each time the plugin is activated or deactivated; and when an administrator changes the tracking permissions or opts out from the plugin's row on the Plugins screen.
+* **Data sent:** With the opt-in: the administrator's first and last name and email address, the site's name, site address and admin address, the WordPress, PHP, plugin and SDK versions, an anonymous ID for the site, and whether they allowed marketing emails. Right after the opt-in: the Freemius user ID and its access keys; the account details that come back are stored in the site's database. With each activation: the site address, name and language, the WordPress, PHP, plugin and SDK versions, and the anonymous ID. With each deactivation: the anonymous ID, the site address and the SDK version. With a permissions change or opt-out: the new choices, the site address, the SDK version, and the site's Freemius install ID and its access keys.
 * **Opt-in screen:** it uses only images bundled with the plugin, so opening it contacts no other site.
 * **Terms of service:** https://bplugins.com/terms-of-service/ and https://freemius.com/terms/
 * **Privacy policy:** https://bplugins.com/privacy-policy/ and https://freemius.com/privacy/

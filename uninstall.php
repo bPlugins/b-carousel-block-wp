@@ -32,21 +32,10 @@ foreach ( get_plugins() as $bicb_plugin_file => $bicb_plugin_data ) {
 	}
 }
 
-// 1. Delete all 'bicb' custom post type posts and their meta/revisions. Every status, since `any` skips trash.
-$bicb_post_ids = get_posts( [
-	'post_type'			=> 'bicb',
-	'posts_per_page'	=> -1,
-	'fields'			=> 'ids',
-	'post_status'		=> array_keys( get_post_stati() ),
-] );
+// Saved carousels (the 'bicb' post type and its shortcode) belong to Carousel Block Pro; the free plugin has neither,
+// so it leaves them alone. Pro's own uninstall deletes them.
 
-if ( ! empty( $bicb_post_ids ) ) {
-	foreach ( $bicb_post_ids as $bicb_post_id ) {
-		wp_delete_post( $bicb_post_id, true ); // Force delete (bypass trash).
-	}
-}
-
-// 2. Delete plugin options (Load Google Fonts and the uninstall choice live in bicb_options).
+// Delete plugin options (Load Google Fonts and the uninstall choice live in bicb_options).
 delete_option( 'bicb_options' );
 delete_option( 'bicbFavoritesTemplates' ); // Template Library favorites.
 delete_option( 'bicb_onboarding_editor' ); // Setup wizard.
