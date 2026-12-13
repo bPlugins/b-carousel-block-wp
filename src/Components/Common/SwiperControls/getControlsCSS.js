@@ -22,8 +22,13 @@ import { DEVICES, getControlsLayout, getDeviceBox, getDeviceThumbs, getDeviceVal
 const BAND_GAP = '16px';
 
 // A saved value printed straight into the rules below: it must stay one CSS value (no ; { } < > \ or url()), or the fallback is used.
+// Comment markers and quotes are refused too (the sanitizer strips "/*" once, so "//**" would still become "/*"); sizes never need them.
 // The attribute itself is left as saved
-const cssValue = (value, fallback = '') => sanitizeCSSValue(value) || fallback;
+const cssValue = (value, fallback = '') => {
+	const clean = sanitizeCSSValue(value);
+
+	return clean && !/\/\*|\*\/|["']/.test(clean) ? clean : fallback;
+};
 
 const num = (value, fallback) => {
 	const n = parseFloat(value);

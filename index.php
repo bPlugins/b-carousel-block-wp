@@ -183,7 +183,8 @@ if ( function_exists( 'bicb_fs' ) || $bicb_pro_is_active() ) {
 			 * @return void
 			 */
 			public function adminEnqueueScripts( $hook ) {
-				if( strpos( $hook, 'carousel-block' ) ){
+				// Only the plugin's own page (?page=carousel-block). The prefix of its hook name depends on the parent menu and the site language
+				if( '_page_carousel-block' === substr( $hook, -20 ) ){
 					wp_enqueue_style( 'bicb-admin-dashboard', BICB_DIR_URL . 'build/admin/dashboard.css', [], BICB_VERSION );
 
 					$asset_file = include BICB_DIR_PATH . 'build/admin/dashboard.asset.php';

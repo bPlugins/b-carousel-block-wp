@@ -132,7 +132,7 @@ jobs:
           build-dir: ./${{ env.SLUG }}
           slug: ${{ env.SLUG }}
           ignore-warnings: true          # .org review blocks on errors; warnings are advisory
-          exclude-directories: node_modules,tests
+          exclude-directories: node_modules,tests,.github   # CI-only; not in the zip
           exclude-files: phpcs.xml.dist   # CI-only; not in the zip
 
   # ---------------------------------------------------------------------------

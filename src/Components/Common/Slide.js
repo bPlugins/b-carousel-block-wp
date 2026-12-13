@@ -2,6 +2,9 @@ import { sanitizeHTML, sanitizeURL } from '../../../../bpl-tools/utils/common';
 
 import { getImageAnimationProps } from '../../ImageAnimation';
 
+// The link protocols WordPress allows in post content (wp_allowed_protocols()), minus the obsolete ones. javascript: and data: are never allowed
+const linkProtocols = ['http:', 'https:', 'mailto:', 'tel:', 'sms:', 'fax:', 'ftp:', 'ftps:', 'webcal:', 'xmpp:', 'urn:'];
+
 const Slide = (props) => {
 	const { attributes, carousel, index, isBackend = false, emptyText = '', ...restProps } = props;
 	const { source = 'image', elements = { linkNewTab: false } } = attributes;
@@ -20,8 +23,8 @@ const Slide = (props) => {
 	}
 
 	// The caption sits on the image, so the whole item is the link. Any other click action (e.g. one saved by the Premium version) renders a plain item.
-	// Only http, https, mailto, tel and relative links: a saved javascript: or data: link renders a plain item too
-	const safeLink = 'link' === action ? sanitizeURL(link) : null;
+	// Relative links and the protocols above only: a saved javascript: or data: link renders a plain item too
+	const safeLink = 'link' === action ? sanitizeURL(link, linkProtocols) : null;
 
 	return safeLink ?
 		<a className={className} href={safeLink} target={elements?.linkNewTab ? '_blank' : '_self'} rel='noreferrer' {...restProps}>
