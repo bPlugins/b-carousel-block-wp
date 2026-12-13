@@ -1,9 +1,9 @@
 import { __ } from '@wordpress/i18n';
-import { AlignmentToolbar, BlockControls, InspectorControls } from '@wordpress/block-editor';
+import { createInterpolateElement } from '@wordpress/element';
+import { AlignmentControl, BlockControls, InspectorControls } from '@wordpress/block-editor';
 import { TabPanel } from '@wordpress/components';
 
-import { BBlocksAds } from '../../../../../bpl-tools/Components';
-import { AdvertiseCard } from '../../../../../bpl-tools/ProControls';
+import { BBlocksAds, Notice } from '../../../../../bpl-tools/Components';
 
 import { generalStyleTabs } from '../../../utils/options';
 import General from './General/General';
@@ -35,15 +35,20 @@ const Settings = ({ attributes, setAttributes, setActiveIndex }) => {
 				{'options' === tab.name && <Options {...genOptProps} />}
 
 
-				{'style' === tab.name && <Style {...commonProps} />}
+				{'style' === tab.name && <Style {...genOptProps} />}
 			</>}</TabPanel>
 
-			<AdvertiseCard planLink={pricingUrl} />
+			{/* One plain line on what Pro adds; each panel names the options of its own area */}
+			<div className='bPlInspectorInfo'>
+				<Notice className='' status='premium' isIcon={true}>
+					{createInterpolateElement(__('<a>Carousel Block Pro</a> adds the Masonry layout, a lightbox, cube, coverflow, flip and cards effects, more element animations, numbers, tabs and thumbnail pagination, a second pagination, an overlay layer, free positioning and parallax for layers, free mode and mouse wheel control.', 'b-carousel-block'), { a: <a href={pricingUrl} target='_blank' rel='noopener noreferrer' /> })}
+				</Notice>
+			</div>
 		</InspectorControls>
 
 
 		<BlockControls>
-			<AlignmentToolbar value={alignment} onChange={val => setAttributes({ alignment: val })} describedBy={__('Carousel Alignment', 'b-carousel-block')} alignmentControls={[
+			<AlignmentControl value={alignment} onChange={val => setAttributes({ alignment: val })} describedBy={__('Carousel Alignment', 'b-carousel-block')} alignmentControls={[
 				{ title: __('Carousel in left', 'b-carousel-block'), align: 'left', icon: 'align-left' },
 				{ title: __('Carousel in center', 'b-carousel-block'), align: 'center', icon: 'align-center' },
 				{ title: __('Carousel in right', 'b-carousel-block'), align: 'right', icon: 'align-right' }

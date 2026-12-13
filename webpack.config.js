@@ -12,7 +12,9 @@ module.exports = {
 	...defaultConfig,
 	entry: {
 		...defaultConfig.entry(),
-		'admin/dashboard': './src/admin/dashboard.js'
+		'admin/dashboard': './src/admin/dashboard.js',
+		'admin/onboarding': './src/admin/onboarding.js',
+		'template-library': './src/template-library/index.js'
 	},
 	plugins: [
 		...plugins,

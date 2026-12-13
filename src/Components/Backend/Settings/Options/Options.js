@@ -1,17 +1,13 @@
 import { __ } from '@wordpress/i18n';
 import { PanelBody, PanelRow, RangeControl, SelectControl, ToggleControl } from '@wordpress/components';
 
-import { Label } from '../../../../../../bpl-tools/Components';
-import { Notice } from '../../../../../../bpl-tools/Components';
-import { BorderControl } from '../../../../../../bpl-tools/Components/Deprecated';
-import { PremiumBadge, PremiumPanel } from '../../../../../../bpl-tools/ProControls';
+import { Label, Notice } from '../../../../../../bpl-tools/Components';
 import { effects } from '../../../../utils/options';
-import { pricingUrl } from '../../../../utils/data';
 
 const Options = ({ attributes, setAttributes, updateOptions }) => {
-	const { carouselOptions, isPage, isPrevNext } = attributes;
-	const { isLoop, speed, autoplayOptions, effect = 'slide', pagination = {} } = carouselOptions;
-	const { enabled: isAutoplay, delay = 1.5 } = autoplayOptions;
+	const { carouselOptions } = attributes; // Defaults below match what Default.js does with a missing key (blocks saved before the option existed)
+	const { isLoop, allowTouchMove = true, speed, autoplayOptions, effect = 'slide', keyboard = {} } = carouselOptions;
+	const { enabled: isAutoplay, delay = 1.5, disableOnInteraction = false, pauseOnMouseEnter = false } = autoplayOptions || {};
 
 	const panelBodyIF = {
 		className: 'bPlPanelBody',
@@ -20,33 +16,34 @@ const Options = ({ attributes, setAttributes, updateOptions }) => {
 
 	return <>
 		<PanelBody className='bPlPanelBody' title={__('Basic', 'b-carousel-block')}>
-			<ToggleControl label={__('Enable Loop', 'b-carousel-block')} checked={isLoop} onChange={val => updateOptions('isLoop', val)} />
+			<ToggleControl label={__('Enable Loop', 'b-carousel-block')} checked={!!isLoop} onChange={val => updateOptions('isLoop', val)} />
 			<small>{__('Total number of slides must be more then column count', 'b-carousel-block')}</small>
+
+			<ToggleControl label={__('Enable Touch Move', 'b-carousel-block')} checked={!!allowTouchMove} onChange={val => updateOptions('allowTouchMove', val)} />
 
 			<Label>{__('Speed (s):', 'b-carousel-block')}</Label>
 			<RangeControl value={speed} onChange={val => updateOptions('speed', val)} min={0} max={10} step={.05} />
 			<small>{__('Smaller speed will be slide faster', 'b-carousel-block')}</small>
 
-			<Notice status='premium' isIcon={true}>{__('Unlock touch move with Premium version.', 'b-carousel-block')}</Notice>
+			<Notice status='premium' isIcon={true}>{__('Vertical direction, free mode (with sticky snapping) and sliding with the mouse wheel are available in Carousel Block Pro.', 'b-carousel-block')}</Notice>
 		</PanelBody>
 
 
 		<PanelBody title={__('Autoplay', 'b-carousel-block')} {...panelBodyIF}>
-			<ToggleControl label={__('Enable Autoplay', 'b-carousel-block')} checked={isAutoplay} onChange={val => updateOptions('autoplayOptions', val, 'enabled')} />
-			<small>{__('Autoplay will not work in backend', 'b-carousel-block')}</small>
+			<ToggleControl label={__('Enable Autoplay', 'b-carousel-block')} checked={!!isAutoplay} onChange={val => updateOptions('autoplayOptions', val, 'enabled')} />
 
 			{isAutoplay && <>
 				<Label>{__('Autoplay Delay (s):', 'b-carousel-block')}</Label>
 				<RangeControl value={delay} onChange={val => updateOptions('autoplayOptions', val, 'delay')} min={0} max={10} step={.05} />
 				<small>{__('Smaller delay will be autoplay faster', 'b-carousel-block')}</small>
+
+				<ToggleControl className='mt20' label={__('Disable on Interaction', 'b-carousel-block')} checked={!!disableOnInteraction} onChange={val => updateOptions('autoplayOptions', val, 'disableOnInteraction')} />
+
+				<ToggleControl className='mt10' label={__('Pause on Mouse Enter', 'b-carousel-block')} checked={!!pauseOnMouseEnter} onChange={val => updateOptions('autoplayOptions', val, 'pauseOnMouseEnter')} />
+				<small>{__('If \'Disable on Interaction\' is also enabled, it will stop autoplay instead of pause', 'b-carousel-block')}</small>
 			</>}
 
-			<Notice status='premium' isIcon={true}>{__('Unlock disable on interaction, pause on mouse enter, reverse direction, and stop on last slide with Premium version.', 'b-carousel-block')}</Notice>
-		</PanelBody>
-
-
-		<PanelBody title={<>{__('Free Mode', 'b-carousel-block')}<PremiumBadge /></>} {...panelBodyIF}>
-			<PremiumPanel title={__('Free Mode', 'b-carousel-block')} description={__('Smooth scrolling with dragging the slide. Enable free mode and sticky options.', 'b-carousel-block')} pricingUrl={pricingUrl} />
+			<Notice status='premium' isIcon={true}>{__('Reverse direction and stopping on the last slide are available in Carousel Block Pro.', 'b-carousel-block')}</Notice>
 		</PanelBody>
 
 
@@ -70,36 +67,18 @@ const Options = ({ attributes, setAttributes, updateOptions }) => {
 					options={effects}
 				/>
 			</PanelRow>
-			<small>{__('To work fade & creative effects properly, set single column per view.', 'b-carousel-block')}</small>
+			<small>{'fade' === effect ? __('This effect always shows one slide at a time, whatever the Columns.', 'b-carousel-block') : __('To work the creative effect properly, set single column per view.', 'b-carousel-block')}</small>
 			<br />
 			<small>{__('Some settings may change when effect will be changed.', 'b-carousel-block')}</small>
 
-			<Notice status='premium' isIcon={true}>{__('Unlock cube, coverflow, flip, and cards effects with Premium version.', 'b-carousel-block')}</Notice>
+			<Notice status='premium' isIcon={true}>{__('Cube, coverflow, flip and cards effects, creative presets (zoom through, cover, push, stack, expand, shrink and grow, custom), holding the previous slide for the fade effect, and transitions (parallax blocks, a gap between slides and a stage tint from each item\'s accent colour) are available in Carousel Block Pro.', 'b-carousel-block')}</Notice>
 		</PanelBody>
 
 
-		<PanelBody title={<>{__('Mousewheel', 'b-carousel-block')}<PremiumBadge /></>} {...panelBodyIF}>
-			<PremiumPanel title={__('Mousewheel', 'b-carousel-block')} description={__('Enable slide on mousewheel for a better user experience.', 'b-carousel-block')} pricingUrl={pricingUrl} />
-		</PanelBody>
-
-
-		<PanelBody title={__('Pagination', 'b-carousel-block')} {...panelBodyIF}>
-			<ToggleControl label={__('Show Pagination', 'b-carousel-block')} checked={isPage} onChange={val => setAttributes({ isPage: val })} />
-
-			{isPage && <>
-				<ToggleControl className='mt10' label={__('Enable Pagination Clickable', 'b-carousel-block')} checked={pagination.clickable} onChange={val => updateOptions('pagination', val, 'clickable')} />
-
-				<BorderControl label={__('Pagination Border:', 'b-carousel-block')} value={pagination.border} onChange={val => updateOptions('pagination', val, 'border')} />
-			</>}
-
-			<Notice status='premium' isIcon={true}>{__('Unlock pagination device visibility and dynamic bullets with Premium version.', 'b-carousel-block')}</Notice>
-		</PanelBody>
-
-
-		<PanelBody title={__('Navigation', 'b-carousel-block')} {...panelBodyIF}>
-			<ToggleControl label={__('Show Navigation', 'b-carousel-block')} checked={isPrevNext} onChange={val => setAttributes({ isPrevNext: val })} />
-
-			<Notice status='premium' isIcon={true}>{__('Unlock navigation device visibility with Premium version.', 'b-carousel-block')}</Notice>
+		<PanelBody title={__('Keyboard', 'b-carousel-block')} {...panelBodyIF}>
+			<ToggleControl label={__('Enable Slide on Arrow Keys', 'b-carousel-block')} checked={!!keyboard.enabled} onChange={val => updateOptions('keyboard', val, 'enabled')} />
+			{keyboard.enabled && <ToggleControl className='mt10' label={__('Only When in View', 'b-carousel-block')} checked={false !== keyboard.onlyInViewport} onChange={val => updateOptions('keyboard', val, 'onlyInViewport')} />}
+			<small>{__('Left and right (or up and down when vertical) arrow keys move the slides on the frontend. Keep "Only When in View" on when the page has several carousels.', 'b-carousel-block')}</small>
 		</PanelBody>
 	</>
 }

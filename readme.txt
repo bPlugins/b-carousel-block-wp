@@ -1,67 +1,114 @@
-=== Carousel Block – Showcase Images in Elegant Sliding Displays ===
+=== Carousel Block – Image & Custom Content Carousel Slider ===
 Contributors: bplugins, abuhayat, charlescormier, freemius
 Donate link: https://www.buymeacoffee.com/abuhayat
-Tags: block, image slider, logo carousel, client logo slider, Gutenberg block
+Tags: carousel, slider, image slider, content slider, logo carousel
 Requires at least: 6.5
-Tested up to: 7.1
-Stable tag: 1.2.3
+Tested up to: 7.2
+Stable tag: 1.3.0
 Requires PHP: 7.4
 License: GPLv3 or later
 License URI: http://www.gnu.org/licenses/gpl-3.0.html
 
-Create stunning carousels effortlessly with the Carousel Block. Showcase your images in an elegant carousel directly within the Gutenberg editor.
+Responsive image and content carousel block for Gutenberg, with autoplay, touch swipe, entrance animations, responsive columns and a template library.
 
 == Description ==
 
 👉 [Plugin Demo](https://bplugins.com/products/b-carousel-block/#demos) | [Documentation](https://bplugins.com/docs/b-carousel-block/) | [Get Pro Version](https://bplugins.com/products/b-carousel-block/pricing/) 👈
 
 
-The Carousel Block is a powerful and user-friendly Gutenberg plugin designed to enhance your WordPress website's visual appeal. With this plugin, you can effortlessly create beautiful and responsive carousels directly within the Gutenberg editor. Showcase your images in a sleek and dynamic carousel format that captivates your audience.
+**Carousel Block** is a responsive carousel and slider block for the WordPress block editor (Gutenberg). Build an image carousel, photo gallery slider, logo carousel, testimonial slider, hero banner slider or a content carousel made of any blocks, right inside the editor, with a live preview and no shortcodes, page builder or code.
+
+Powered by the Swiper engine, every carousel is touch and swipe friendly and looks right on desktop, tablet and mobile, with per-device widths, heights and column counts. Navigation arrows, pagination, autoplay, transition effects and entrance animations are all set from the block sidebar, and ready-made designs are one click away in the built-in Template Library.
 
 https://youtube.com/watch?v=LPbxSxo8eP8
 
 
-= Features =
-- **Reorder Slides**: Rearrange the slides or images that do not need to be deleted and recreated.
-- **Caption**: Add a caption for each slide image.
-- **Click Action**: slide can be linkable with click action.
-- **Responsive**: Customize width, height, and column number for different devices.
-- **Caption Style**: Customize text alignment, typography, overlay colors, colors(text and background), and padding for the caption.
-- **Slide Link**: Choose whether the link should open in the same tab or a new tab.
-- **Options**: Customize loop, speed, autoplay, autoplay delay, pagination, and navigation options for the slider with more customization.
-- **Effects**: Explore Slide, Fade, and Creative effects.
-- **Slider Style**: Set background and padding for the slider.
+= Build any kind of carousel =
+
+- **Image Carousel and Photo Slider** – Pick images from the Media Library, drag to reorder, add captions and links, and show several images per view.
+- **Logo Carousel and Client Logo Slider** – A clean, auto-playing strip of partner, client or brand logos with per-device column counts.
+- **Testimonial Slider** – Build each slide from blocks: a quote, the customer's name, photo and rating, with entrance animations.
+- **Hero and Banner Slider** – Full-width slides with a heading, text and buttons, fade or creative transitions, and a progress bar or dots.
+- **Content Carousel** – Any block in a slide: cards, features, team members, pricing tables, videos, embeds and more.
+- **Product and Portfolio Showcase** – Image slides with captions, click-through links and a lightbox (Pro).
+- **Masonry Logo Wall and Scrolling Marquee (Pro)** – Rows of items that scroll on their own at the speed you set.
+
+
+= Free Features =
+
+**Slide Sources**
+
+- **Image Carousel** – Add images from the Media Library or a URL, reorder them by drag and drop, duplicate or remove them.
+- **Custom Blocks/Content** – Each slide opens in its own block editor window, so a slide can hold any block.
+
+**Slides**
+
+- **Caption** – A caption on each image, with text alignment, typography (fonts load from Google Fonts only if you turn that on; off by default), colors, an overlay and padding.
+- **Click Action** – Link a slide, and open it in the same tab or a new tab.
+- **Image Width** – Auto or full width.
+- **Slide Style** – Background, padding, border and corner radius for each slide.
+
+**Layout and Responsive**
+
+- **Columns, Width and Height** – Separate values for desktop, tablet and mobile, plus a column gap.
+- **Carousel Style** – Background, padding, border and corner radius for the whole carousel, and left, center or right alignment.
+
+**Navigation Arrows**
+
+- **Styles** – Plain, Circle and Square arrows.
+- **Positions** – Sides inside or outside, Center Split, the top corners, and the bottom corners or center, inside or outside the slider.
+- **Style Controls** – Button size, icon size, colors and hover colors, separate colors for the Next arrow and a border width.
+- **Devices** – Show or hide the arrows on tablet and mobile. Screen-reader labels for both arrows.
+
+**Pagination**
+
+- **Types** – Bullets, Pills, Fraction counter and Progress Bar.
+- **Positions** – Bottom inside or outside, top, or a column at the left or right, inside or beside the slider, with alignment and a vertical direction for bullets and pills.
+- **Style Controls** – Size, colors, active color and border, clickable dots, and show or hide on tablet and mobile.
+
+**Slider Options**
+
+- **Playback** – Infinite loop, transition speed and touch move.
+- **Autoplay** – Autoplay with a delay, Disable on Interaction and Pause on Mouse Enter.
+- **Effects** – Slide, Fade and Creative transitions.
+
+**Animations**
+
+- **Element Animations** – Entrance animations for the blocks in a slide: Fade, Fade Up, Fade Down, Slide From Left, Slide From Right and Zoom In, with duration and delay.
+- **Image and Caption Animations** – The same effects for the Image source, for all slides or per slide.
+- **Click to Navigate** – A block in a slide can move the carousel to the next, previous or a chosen slide when clicked, or be marked as decorative for screen readers.
+
+**Templates**
+
+- **Template Library** – Import ready-made carousel patterns from the editor toolbar, with favorites; template images are added to your Media Library. An administrator connects the library first: nothing is requested from the template server before that.
+- **Block Patterns** – Starter patterns in the block inserter.
 
 
 = Pro Features =
-- **Image in Lightbox**: Open the slide image in the lightbox.
-- **Link on Caption**: Set the slide link on the caption.
-- **Touch Move**: Control the slider with touch move.
-- **Disable on Interaction**: Disable on Interaction option in autoplay.
-- **Pause on Mouse Enter**: Pause on Mouse Enter option in autoplay.
-- **Reverse Direction**: Reverse Direction option in autoplay.
-- **Stop on Last Slide**: Stop on Last Slide option in autoplay.
-- **Free Mode**: Free Mode option on drag slide.
-- **Sticky**: Sticky option in free mode.
-- **Effects**: Explore more effects such as Cube, Coverflow, Flip, and Cards.
-- **Slide on Mousewheel**: Slide on Mousewheel option.
-- **Pagination Device**: Show/Hide pagination in different devices(tablet and mobile).
-- **Dynamic Bullets**: Option for pagination dynamic bullets.
-- **Navigation Device**: Show/Hide navigation in different devices(tablet and mobile).
-- **Caption**: Show Caption on hover, Set position outside of the image, Change vertical align.
+
+[Carousel Block Pro](https://bplugins.com/products/b-carousel-block/pricing/) is a separate plugin. It adds:
+
+- **Layouts and Effects** – Masonry auto-scrolling rows, Cube, Coverflow, Flip and Cards transitions, Creative presets or a custom creative effect, vertical direction, parallax and a gap between slides.
+- **Slides** – Lightbox, link on the caption, caption on hover or below the image with vertical alignment, and a title, thumbnail and accent color per slide.
+- **Playback** – Reverse direction, stop on the last slide, Free Mode and mousewheel control.
+- **Navigation and Pagination** – Text arrows and custom positions, Numbers, Thumbnails and Tabs pagination, Dynamic Bullets, autoplay progress and a second pagination.
+- **Animations and Layers** – 29 more animation effects (35 in total) with In and Out animations, layers you can position freely, and an overlay layer over all slides.
+- **Reuse** – A Carousel post type and the `[bicb id=""]` shortcode.
 
 
 ### How to use Carousel Block
+
 Getting started is easy.
 
 https://youtube.com/watch?v=BHxDuVF2M7E
 
 **Step by Step Setup**
 
-- First, install the Carousel Block plugin
-- Add the Carousel block from the block category called "Widgets" in the Gutenberg editor.
-- You can change block settings from the right-side settings sidebar.
-- Enjoy!
+- Install and activate the Carousel Block plugin.
+- In the block editor, search for **Carousel** in the block inserter and add the block.
+- Choose a source: **Image** for a gallery or logo slider, or **Custom Blocks/Content** for slides made of any blocks.
+- Add your slides, then set the layout, arrows, pagination, effects and style from the right-side settings sidebar.
+- Or open the **Template Library** in the editor toolbar and import a ready-made carousel.
 
 * For installation help click on Installation Tab.
 
@@ -69,25 +116,6 @@ https://youtube.com/watch?v=BHxDuVF2M7E
 = Feedback =
 - Did you like this plugin? Dislike it? Do you have a feature request? [Please share your feedback with us](mailto:support@bplugins.com 'Send feedback')
 
-
-### Check out the Parent Plugin of this plugin-
-
-[**B Blocks**](https://bblockswp.com) – A blocks collection and page building tool for Gutenberg.
-
-
-### Check out our other WordPress Plugins-
-
-[**Html5 Video Player**](https://bplugins.com/products/html5-video-player/) – Display videos as single and playlist in multiple skins.
-
-[**PDF Poster**](https://bplugins.com/products/pdf-poster/) – Display/Embed PDF files with different styles.
-
-[**Html5 Audio Player**](https://bplugins.com/products/html5-audio-player/) – Listen audios with awesome visuals.
-
-[**StreamCast**](https://bplugins.com/products/streamcast-radio-player/) – Customizable radio player with different skins.
-
-[**3D Viewer**](https://bplugins.com/products/3d-viewer/) – Embed 3D models and 3D products with interaction.
-
-[**Advanced Post Block**](https://bplugins.com/products/advanced-post-block/) – Show posts and custom posts in different layouts.
 
 
 == Installation ==
@@ -112,19 +140,55 @@ https://youtube.com/watch?v=BHxDuVF2M7E
 
 = Is Carousel Block free? =
 
-Yes, Carousel Block is a free Gutenberg block plugin.
+Yes. The free plugin includes the image carousel, the Custom Blocks content slider, navigation arrows, pagination, autoplay, the Slide, Fade and Creative effects, six entrance animations and the Template Library. The Pro version adds the Masonry layout, lightbox, more effects and animations, thumbnail and tab pagination, layers and more.
 
-= Does it work with any WordPress theme? =
+= Can I put any block inside a slide? =
 
-Yes, it will work with any standard WordPress theme.
+Yes. Choose the Custom Blocks/Content source and each slide opens in its own block editor window, where you can add headings, paragraphs, buttons, images, videos, embeds, columns or any other block.
 
-= Can I change block settings? =
+= Can I make a logo carousel or a client logo slider? =
 
-Yes, you can change block settings from the Gutenberg block editor's right sidebar.
+Yes. Add your logos as image slides, set how many logos show per view on desktop, tablet and mobile, and turn on autoplay with loop. The Pro Masonry layout adds auto-scrolling logo rows.
 
-= How many times can I reuse a block? =
+= Can I make a testimonial slider? =
 
-You can use unlimited times as you want.
+Yes. Use the Custom Blocks/Content source and build each testimonial from a quote, a name, a photo and a rating, then add entrance animations and autoplay.
+
+= Does it work with any WordPress theme and Full Site Editing? =
+
+Yes. Carousel Block is a standard block, so it works with classic themes, block themes and the Site Editor.
+
+= Does the carousel work on mobile devices? =
+
+Yes. The carousel is responsive, with its own width, height and column count for desktop, tablet and mobile, and touch swipe on phones and tablets. You can also hide the arrows or pagination on smaller screens.
+
+= Can I preview autoplay and animations in the editor? =
+
+Yes. Autoplay, transition effects and element animations play in the block editor, so what you see while editing is what visitors get.
+
+= Can I open images in a lightbox? =
+
+The lightbox click action is a Pro feature. The free plugin can link each slide to any URL.
+
+= Can the slides move vertically? =
+
+Vertical direction is a Pro feature. Bullets and pills pagination can stack vertically in the free plugin.
+
+= How do I use ready-made carousel designs? =
+
+Open the Template Library from the block editor toolbar. The first time, an administrator clicks **Connect** to allow the library to load templates from bPlugins' template server; nothing is requested before that. Then pick a pattern and import it. The template's images are added to your Media Library, and you can mark templates as favorites.
+
+= Can I use a carousel outside the block editor? =
+
+The Pro version adds a Carousel post type and the `[bicb id=""]` shortcode, so a carousel can be placed in widgets, templates or other page builders.
+
+= Is Carousel Block lightweight? =
+
+Yes. It is built on the Swiper library, and the front-end script loads only on pages that contain the block.
+
+= How many carousels can I add? =
+
+As many as you like, on any post, page or template.
 
 = Where can I get support? =
 
@@ -136,19 +200,46 @@ You can post your questions on the [support forum here](https://wordpress.org/su
 1. Settings
 2. Default
 3. Caption
-4. Caption on Hover
-5. Caption Center
-6. Bellow Caption
-7. Lightbox
+4. Caption on Hover (Pro)
+5. Caption Center (Pro)
+6. Below Caption (Pro)
+7. Lightbox (Pro)
 8. Fade Effect
-9. Cube Effect
+9. Cube Effect (Pro)
 10. Creative Effect
-11. Coverflow Effect
-12. Flip Effect
-13. Cards Effect
+11. Coverflow Effect (Pro)
+12. Flip Effect (Pro)
+13. Cards Effect (Pro)
 
 
 == Changelog ==
+
+= 1.3.0 - 17 Oct 2026 =
+* **New:** Custom Blocks/Content Source: Build each slide from any blocks in a full block editor window, with per-slide background, padding, border and radius.
+* **New:** Template Library: Browse and import ready-made carousel patterns from the block editor toolbar, with favorites and automatic import of the template images.
+* **New:** Carousel Border and Radius: Set a border and corner radius for the whole carousel, in the Style tab's Carousel panel.
+* **New:** Item Border and Radius: Set a border and corner radius for each carousel item.
+* **New:** Autoplay in the Editor: Autoplay now runs in the block editor, so you can preview the delay, speed and autoplay progress while you edit.
+* **New:** Element Animations: Entrance animations for blocks in Custom Blocks slides - **Fade**, **Fade Up**, **Fade Down**, **Slide From Left**, **Slide From Right** and **Zoom In** - with duration and delay. The Image source gets image and caption animations with the same effects.
+* **New:** Layer Click Action: A block in a Custom Blocks slide can move the carousel to the next, previous or a chosen slide when clicked, or be marked as decorative so screen readers skip it.
+* **New:** Navigation: **Plain**, **Circle** and **Square** arrow styles, eight positions including **Center Split**, an option to place top/bottom arrows inside the slider, screen-reader labels, separate Next arrow colors and an arrow border width.
+* **New:** Pagination: **Bullets**, **Pills**, **Fraction** and **Progress Bar** types at the bottom, top, left or right of the slider, with left/right columns inside or beside the slider and a vertical direction for bullets and pills.
+* **Free:** **Touch Move**, **Disable on Interaction**, **Pause on Mouse Enter** and **Show On Tablet/Mobile** for the arrows and pagination no longer require Pro.
+* **Improvement:** Carousel Items: The Duplicate and Remove icons are now buttons that work with the keyboard and screen readers.
+* **Fix:** Columns: The Tablet column count now applies from 641px to 1024px wide, matching the rest of the block's responsive settings - before, screens wider than 768px used the Desktop count. The editor's Tablet and Mobile previews now show the matching column count.
+* **Fix:** Caption: The caption padding Reset button set the bottom padding to 50px instead of 5px.
+* **Privacy:** Template Library: Nothing is requested from the template server until an administrator clicks **Connect** in the library, and its requests no longer carry your site address.
+* **Privacy:** The dashboard loads nothing from other sites: its images and the plan details are bundled, and the demos, tutorial videos and checkout open in a new tab.
+* **Privacy:** The demo images of the block patterns and new carousels are bundled with the plugin.
+* **Improvement:** A new Custom Blocks carousel starts with neutral demo slides; their buttons no longer link to other bPlugins products.
+* **Privacy:** Google Fonts are off by default. A font chosen in the Typography settings loads from Google only after an administrator turns on **Load Google Fonts** (Tools > Carousel Block > Settings).
+* **New:** Settings page in the dashboard (Tools > Carousel Block > Settings) with **Load Google Fonts** and an option to delete the plugin's data when it is uninstalled.
+* **Security:** Template Library imports are hardened: the template is fetched by the server, and only images from the template server are copied to the Media Library, by users who can upload files.
+* **Update:** Freemius Lite SDK 2.3.1. It never deactivates plugins. The opt-in screen opens only once, after the plugin is activated on its own (not after a bulk activation), and uses only images bundled with the plugin. Its scripts load only on the screens that use them.
+* **Improvement:** While Carousel Block Pro is active, the free plugin stays idle and says so on the Plugins screen. It never deactivates Pro or itself.
+* **Improvement:** The license activation screen is no longer part of the free plugin.
+* **Removed:** The empty English (en_US) language files.
+* **Readme:** New External services section, build steps naming the exact source of each release, and tested up to WordPress 7.2.
 
 = 1.2.3 - 07 Jun 2026 =
 * **Update:** SDK
@@ -226,29 +317,106 @@ You can post your questions on the [support forum here](https://wordpress.org/su
 
 == Source Code ==
 
-You can find the source code, report bugs, and contribute to the development of this plugin on our GitHub repository:
-[**Carousel Block on GitHub**](https://github.com/bPlugins/b-carousel-block-wp)
+The JavaScript and CSS in the `build` folder are compiled. Their human-readable source (the `src` folder) and the build tools (`package.json`, `webpack.config.js` and `babel.config.js`) are public on GitHub:
+
+* **Plugin source code:** [https://github.com/bPlugins/b-carousel-block-wp](https://github.com/bPlugins/b-carousel-block-wp)
+* **Source of each release:** every release from 1.3.0 on has a [tag](https://github.com/bPlugins/b-carousel-block-wp/tags) named after its version number. The tag that matches the Stable tag above holds the exact source of this version.
+* **Shared components that `src` imports:** [github.com/bPlugins/bpl-tools](https://github.com/bPlugins/bpl-tools), version [2.3.1](https://github.com/bPlugins/bpl-tools/tree/v2.3.1)
+* **Usage-tracking opt-in (`vendor/freemius-lite`):** the Freemius Lite SDK, [github.com/bPlugins/freemius-lite-sdk](https://github.com/bPlugins/freemius-lite-sdk), version [2.3.1](https://github.com/bPlugins/freemius-lite-sdk/tree/v2.3.1). Its `src` folder holds the source of `vendor/freemius-lite/build`.
+
+To build it yourself, with Node.js 20.19 or later:
+
+1. Download or clone both repositories above, at the tag of this version for the plugin and the named version for `bpl-tools`, and put the `b-carousel-block` and `bpl-tools` folders side by side in the same parent folder.
+2. In `bpl-tools`, run `npm install --legacy-peer-deps`.
+3. In `b-carousel-block`, run `npm install`, then `npm run build`.
+4. The compiled files are written to `build`.
+
+You can also report bugs and contribute on GitHub.
+
+
+== External services ==
+
+This plugin can connect to the services below. Each one is contacted only after the action described for it, and none of them is contacted when the plugin is simply installed and active.
+
+= bPlugins Template Library (templates.bplugins.com) =
+Loads ready-made carousel patterns into the Template Library in the block editor. It is off by default: nothing is requested from the server until an administrator opens the Template Library and clicks **Connect**. Until then, other users see that only an administrator can connect it. An administrator can disconnect it again from the library's sidebar.
+
+* **When:** Only after an administrator connected it, and only when someone who can edit posts (Contributors and above) opens the Template Library, browses, searches or imports a template.
+* **Data sent:** The plugin slug and version, the template type (patterns or pages), category, search keywords, and page number. Your web server makes these requests, so the server receives its IP address. Your site URL is not sent. Template thumbnails load from the same server in your browser without a referrer, so the server sees your IP address and browser but not your site address.
+* **Importing a template:** Your web server downloads the template from the server. If the user can upload files, it also downloads the template's images, only from the template server, and adds them to your Media Library, so the imported carousel shows them from your own site.
+* **Usage reporting (separate opt-in):** If you also allowed usage tracking (see below), importing a template or adding or removing a favorite sends the event name, the template ID, and the plugin slug. Nothing is reported if you did not opt in.
+* **Terms of service:** https://bplugins.com/terms-of-service/
+* **Privacy policy:** https://bplugins.com/privacy-policy/
+
+= Usage tracking (Freemius Lite: wp.freemius.com and api.bplugins.com) =
+Optional and off by default. After activation an administrator sees an opt-in screen; nothing about your site is sent if they click **Skip**. They can opt out later from the plugin's row on the Plugins screen.
+
+* **When:** Only after an administrator clicks **Allow & Continue** on the opt-in screen. Their browser then sends the opt-in to wp.freemius.com, and from then on your web server tells api.bplugins.com (which passes it on to Freemius, the service bPlugins sells the Pro plugin through) when the plugin is activated or deactivated.
+* **Data sent:** With the opt-in: the administrator's first and last name and email address, the site's name, site address and admin address, the WordPress, PHP and plugin versions, an anonymous ID for the site, and whether they allowed marketing emails. With each activation: the site address, name and language, the WordPress, PHP, plugin and SDK versions, and the anonymous ID. With each deactivation: the anonymous ID.
+* **Opt-in screen:** it uses only images bundled with the plugin, so opening it contacts no other site.
+* **Terms of service:** https://bplugins.com/terms-of-service/ and https://freemius.com/terms/
+* **Privacy policy:** https://bplugins.com/privacy-policy/ and https://freemius.com/privacy/
+
+= Google Fonts (fonts.googleapis.com and fonts.gstatic.com) =
+Off by default. Fonts load from Google only after an administrator turns on **Load Google Fonts** on the Settings page of the plugin's dashboard (Tools > Carousel Block > Settings), and only for a carousel that has a font chosen in its Typography settings, by you or by a template you imported from the Template Library. While it is off, nothing is requested from Google and a chosen font shows only if your theme or the visitor's device has it.
+
+* **When:** Only while Load Google Fonts is on, when a page that shows such a carousel is opened, in the editor and on your site.
+* **Data sent:** The browser of the person viewing the page requests the font from Google, which receives the font name, their IP address, and their browser details.
+* **Terms of service:** https://developers.google.com/fonts/terms
+* **Privacy policy:** https://policies.google.com/privacy
+
+= Freemius checkout (checkout.freemius.com) =
+Processes the purchase when you buy the Pro plugin. The buy buttons on the **Pricing** and **Feature Comparison** pages of the plugin's dashboard (Tools > Carousel Block, administrators only) open the checkout in a new browser tab. The plugin loads no Freemius script for this.
+
+* **When:** Only when an administrator clicks a buy button.
+* **Data sent:** The plan and number of sites chosen, and what is typed into the checkout (such as name, email address and payment details), which goes directly to Freemius. The browser opens the checkout, so Freemius also receives the IP address and browser details.
+* **Terms of service:** https://freemius.com/terms/
+* **Privacy policy:** https://freemius.com/privacy/
+
+= Demo site (bblockswp.com) =
+The **Demos** page of the plugin's dashboard links to demo carousels. The dashboard itself loads nothing from the demo site; a demo opens on the demo site in a new browser tab.
+
+* **When:** Only when an administrator clicks a demo.
+* **Data sent:** The browser opens the demo page, so the demo site receives the IP address and browser details. Nothing from your site is sent.
+* **Terms of service:** https://bplugins.com/terms-of-service/
+* **Privacy policy:** https://bplugins.com/privacy-policy/
+
+= YouTube (youtube.com) =
+The plugin's dashboard and setup wizard link to tutorial videos on YouTube. Nothing is embedded: they show a thumbnail bundled with the plugin.
+
+* **When:** Only when an administrator clicks a video, which opens it on YouTube in a new tab.
+* **Data sent:** The browser opens the YouTube page, which receives the IP address and browser details. Nothing from your site is sent.
+* **Terms of service:** https://www.youtube.com/t/terms
+* **Privacy policy:** https://policies.google.com/privacy
+
+= Your images =
+The Image source shows the images you choose. If you enter the address of an image on another site instead of picking it from your Media Library, the browser of everyone who views the carousel, in the editor and on your site, loads the image from that site, which receives their IP address and browser details.
 
 
 == Third-Party Libraries ==
 
 This plugin bundles the following third-party JavaScript/PHP libraries.
 
-= Swiper =
+= Swiper 11.2.6 =
 * **Source:** https://swiperjs.com/
 * **GitHub:** https://github.com/nolimits4web/swiper
 * **License:** MIT – [https://github.com/nolimits4web/swiper/blob/master/LICENSE](https://github.com/nolimits4web/swiper/blob/master/LICENSE)
-* **Purpose:** Modern touch slider used for Slider and News Ticker components.
+* **Purpose:** Modern touch slider that powers the carousel, compiled into `build/index.js` (editor) and `build/view.js` (front end, loaded only on pages that show the block).
 
-= Freemius Lite SDK =
+= Freemius Lite SDK 2.3.1 =
 * **Source:** [https://bplugins.com/](https://bplugins.com/)
 * **GitHub:** [https://github.com/bPlugins/freemius-lite-sdk](https://github.com/bPlugins/freemius-lite-sdk)
 * **License:** GPL-2.0-or-later – [https://www.gnu.org/licenses/gpl-2.0.html](https://www.gnu.org/licenses/gpl-2.0.html)
-* **Purpose:** Provides an opt-in consent form for usage tracking and analytics to help improve the plugin. No data is sent before explicit user consent.
-* **External Services:** Communicates with `api.bplugins.com` (activation events) and `wp.freemius.com` (opt-in processing) only after user opt-in. See [bPlugins Privacy Policy](https://bplugins.com/privacy-policy/) and [Freemius Privacy Policy](https://freemius.com/privacy/).
+* **Purpose:** Shows the optional usage-tracking opt-in, in `vendor/freemius-lite`. Nothing about your site is sent before an administrator opts in; see **Usage tracking** under External services.
+
+= Libraries bundled into the build =
+These are compiled into the JavaScript in `build/`. Their readable source is in `node_modules` after the build steps under Source Code.
+
+* **React Router (react-router-dom) 7.18:** Page navigation inside the plugin's dashboard, compiled into `build/admin/dashboard.js`. MIT. https://github.com/remix-run/react-router
+* **Immer 11.2.14:** Updates nested block settings in the editor, compiled into `build/index.js`. MIT. https://github.com/immerjs/immer
+* **dnd kit (core 6.3.1, sortable 10.0.0, modifiers 9.0.0, utilities 3.2.2):** Drag-and-drop sorting in the editor controls. MIT. https://github.com/clauderic/dnd-kit
 
 = bpl-tools =
 * Source / GitHub: https://github.com/bPlugins/bpl-tools
 * License: GPL-2.0-or-later – https://www.gnu.org/licenses/gpl-2.0.html
-* Purpose: Shared utility library providing admin dashboard components and common Gutenberg editor controls.
-* External Services: The library may connect to bPlugins, WordPress.org, and Freemius services for product data and checkout functionality. See full details: https://github.com/bPlugins/bpl-tools#external-requests--why-they-are-made
+* Purpose: Shared library of the admin dashboard components, the Template Library and the block editor controls. In this plugin it makes no requests of its own; the Template Library, the dashboard's links and Google Fonts are listed under External services.

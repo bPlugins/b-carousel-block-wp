@@ -39,6 +39,7 @@ class Patterns{
 		// Register Pattern
 		if ( !empty( $patterns ) ) {
 			$labels = $this->getPatternLabels();
+			$images_url = $this->imagesUrl();
 
 			foreach ( $patterns as $pattern ) {
 				if ( function_exists( 'register_block_pattern' ) ) {
@@ -46,7 +47,7 @@ class Patterns{
 
 					register_block_pattern( $pattern['name'], [
 						'title'			=> $label['title'] ?? $pattern['title'],
-						'content'		=> $pattern['content'],
+						'content'		=> str_replace( '{bicbImagesUrl}', $images_url, $pattern['content'] ),
 						'description'	=> $label['description'] ?? $pattern['description'],
 						'categories'	=> [ 'bicbPattern' ],
 						'keywords'		=> $pattern['keywords'],
@@ -56,6 +57,18 @@ class Patterns{
 				}
 			}
 		}
+	}
+
+	/**
+	 * URL of the images bundled in includes/images, for the {bicbImagesUrl} placeholder in patterns.json.
+	 *
+	 * The patterns use these local copies, so inserting one loads nothing from another server.
+	 * The URL goes into a block comment's JSON, so it is escaped the way core serializes block attributes.
+	 *
+	 * @return string
+	 */
+	private function imagesUrl() {
+		return substr( serialize_block_attributes( esc_url_raw( plugin_dir_url( __FILE__ ) . 'images/' ) ), 1, -1 );
 	}
 
 	/**

@@ -1,5 +1,3 @@
-$primaryColor: #146EF5;
-$secondaryColor: #ff7a00;
 $titleColor: #070127;
 $contentColor: #485781;
 
@@ -48,10 +46,6 @@ $contentColor: #485781;
 			border-radius: 8px;
 			cursor: pointer;
 
-			.proBadge {
-				display: none;
-			}
-
 			svg {
 				width: 60px;
 				height: 60px;
@@ -67,68 +61,11 @@ $contentColor: #485781;
 			&:hover {
 				box-shadow: 0 0 0 3px #E2E8F01a;
 			}
-
-			&.pro {
-				background: #F0F7FF;
-				border-color: #146EF5;
-
-				.proBadge {
-					display: inline-block;
-					position: absolute;
-					top: -10px;
-					right: -10px;
-					color: #fff;
-					background: $primaryColor;
-					font-size: 12px;
-					font-weight: 600;
-					padding: 4px 8px;
-					border-radius: 12px;
-				}
-
-				svg {
-					fill: $primaryColor;
-				}
-
-				.label {
-					color: $primaryColor;
-				}
-
-				&:hover {
-					box-shadow: 0 0 0 3px #146ef51a;
-				}
-			}
 		}
 	}
 
-	.proLayoutsNotice {
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		gap: 16px;
-		color: $secondaryColor;
-		background: #fff7ed;
-		padding: 16px;
-		border: 2px solid $secondaryColor;
-		border-radius: 16px;
+	// The plain note under the layout cards
+	.bicbLayoutsNotice {
 		margin-top: 16px;
-
-		svg {
-			width: 28px;
-			height: 28px;
-			fill: currentColor;
-		}
-
-		p {
-			color: inherit;
-			font-size: 16px;
-			font-weight: 600;
-			margin: 0;
-		}
-
-		a {
-			color: inherit;
-			font-weight: 700;
-			text-decoration: underline;
-		}
 	}
 }

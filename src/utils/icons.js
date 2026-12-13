@@ -7,3 +7,10 @@ export const defaultIcon = <svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 
 	<rect width='9.5' height='20' x='11.25' y='6' rx='.5' />
 	<rect width='9.5' height='20' x='22.5' y='6' rx='.5' />
 </svg>
+export const imageIcon = <svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'>
+	<path d='M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z' />
+</svg>
+
+export const blocksIcon = <svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'>
+	<path d='M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z' />
+</svg>

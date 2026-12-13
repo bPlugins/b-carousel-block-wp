@@ -19,7 +19,12 @@ module.exports = {
 		jQuery: 'readonly',
 		wpApiSettings: 'readonly',
 		bicbpipecheck: 'readonly',
-		bicbpricingurl: 'readonly'
+		bicbpricingurl: 'readonly',
+		bicbtemplatenonce: 'readonly',
+		bicbtemplateconsent: 'readonly',
+		bicbpluginurl: 'readonly',
+		bicbgooglefonts: 'readonly',
+		bicbgooglefontsurl: 'readonly'
 	},
 	parserOptions: {
 		ecmaFeatures: {

@@ -25,7 +25,7 @@ if ( ! function_exists( 'bicb_fs' ) ) {
 				'is_premium'			=> false,
 				'menu'					=> [
 					'slug'			=> 'carousel-block',
-					'first-path'	=> 'tools.php?page=carousel-block',
+					'first-path'	=> 'tools.php?page=bicb-setup',
 					'parent'		=> [
 						'slug'	=> 'tools.php'
 					]
