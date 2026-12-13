@@ -117,6 +117,7 @@ export const welcomeInfo = (adminUrl) => ({
 				'<strong>Removed:</strong> The empty English (en_US) language files.',
 				'<strong>Readme:</strong> New External services section, build steps naming the exact source of each release, and tested up to WordPress 7.2.',
 				'<strong>Security:</strong> A slide link now has to be a relative address or use a protocol WordPress allows in posts, such as web, email, phone or SMS; a saved javascript: or data: link no longer becomes a link.',
+				'<strong>Update:</strong> Swiper 14.5.0 (was 11.2.6), the current release of the carousel engine.',
 				'<strong>Security:</strong> Arrow and pagination sizes, the arrow border width and the custom positions are checked before they go into the carousel\'s styles, so they can no longer add other CSS to the page.',
 				'<strong>Fix:</strong> With "delete data" on, deleting the plugin no longer deletes the carousels saved with Carousel Block Pro.'
 			]

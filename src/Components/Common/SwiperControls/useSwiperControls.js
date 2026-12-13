@@ -233,7 +233,8 @@ const useSwiperControls = ({ navigation = {}, pagination = {}, pagination2: pag2
 		} : false;
 
 		const props = {
-			navigation: hasNav ? { prevEl: prevRef.current || null, nextEl: nextRef.current || null } : false,
+			// addIcons: Swiper 12+ would add its own arrow SVG to buttons without one (the text-style arrows)
+			navigation: hasNav ? { prevEl: prevRef.current || null, nextEl: nextRef.current || null, addIcons: false } : false,
 			pagination: paginationParam,
 			onBeforeInit: swiper => {
 				swiperRef.current = swiper;

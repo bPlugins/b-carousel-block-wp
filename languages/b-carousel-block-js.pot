@@ -883,11 +883,11 @@ msgid "What's Included"
 msgstr ""
 
 #: build/index.js:1
-msgid "Everything below is ready to use on this site."
+msgid "Start Now"
 msgstr ""
 
 #: build/index.js:1
-msgid "Start Now"
+msgid "Everything below is ready to use on this site."
 msgstr ""
 
 #: build/index.js:1

@@ -241,6 +241,7 @@ You can post your questions on the [support forum here](https://wordpress.org/su
 * **Removed:** The empty English (en_US) language files.
 * **Readme:** New External services section, build steps naming the exact source of each release, and tested up to WordPress 7.2.
 * **Security:** A slide link now has to be a relative address or use a protocol WordPress allows in posts, such as web, email, phone or SMS; a saved javascript: or data: link no longer becomes a link.
+* **Update:** Swiper 14.5.0 (was 11.2.6), the current release of the carousel engine.
 * **Security:** Arrow and pagination sizes, the arrow border width and the custom positions are checked before they go into the carousel's styles, so they can no longer add other CSS to the page.
 * **Fix:** With "delete data" on, deleting the plugin no longer deletes the carousels saved with Carousel Block Pro.
 
@@ -400,7 +401,7 @@ The Image source shows the images you choose. If you enter the address of an ima
 
 This plugin bundles the following third-party JavaScript/PHP libraries.
 
-= Swiper 11.2.6 =
+= Swiper 14.5.0 =
 * **Source:** https://swiperjs.com/
 * **GitHub:** https://github.com/nolimits4web/swiper
 * **License:** MIT – [https://github.com/nolimits4web/swiper/blob/master/LICENSE](https://github.com/nolimits4web/swiper/blob/master/LICENSE)
