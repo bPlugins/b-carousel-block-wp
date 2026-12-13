@@ -13,10 +13,10 @@ if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
 	exit;
 }
 
-$options = get_option( 'bicb_options', [] );
-$is_delete_data = isset( $options['delete_data_on_uninstall'] ) ? $options['delete_data_on_uninstall'] : false;
+$bicb_options = get_option( 'bicb_options', [] );
+$bicb_delete_data = isset( $bicb_options['delete_data_on_uninstall'] ) ? $bicb_options['delete_data_on_uninstall'] : false;
 
-if ( ! $is_delete_data ) {
+if ( ! $bicb_delete_data ) {
 	return;
 }
 
@@ -25,24 +25,24 @@ if ( ! $is_delete_data ) {
 if ( ! function_exists( 'get_plugins' ) ) {
 	require_once ABSPATH . 'wp-admin/includes/plugin.php';
 }
-$this_plugin = plugin_basename( __DIR__ . '/index.php' );
-foreach ( get_plugins() as $plugin_file => $plugin_data ) {
-	if ( $plugin_file !== $this_plugin && 'b-carousel-block' === ( $plugin_data['TextDomain'] ?? '' ) ) {
+$bicb_this_plugin = plugin_basename( __DIR__ . '/index.php' );
+foreach ( get_plugins() as $bicb_plugin_file => $bicb_plugin_data ) {
+	if ( $bicb_plugin_file !== $bicb_this_plugin && 'b-carousel-block' === ( $bicb_plugin_data['TextDomain'] ?? '' ) ) {
 		return;
 	}
 }
 
 // 1. Delete all 'bicb' custom post type posts and their meta/revisions. Every status, since `any` skips trash.
-$post_ids = get_posts( [
+$bicb_post_ids = get_posts( [
 	'post_type'			=> 'bicb',
 	'posts_per_page'	=> -1,
 	'fields'			=> 'ids',
 	'post_status'		=> array_keys( get_post_stati() ),
 ] );
 
-if ( ! empty( $post_ids ) ) {
-	foreach ( $post_ids as $post_id ) {
-		wp_delete_post( $post_id, true ); // Force delete (bypass trash).
+if ( ! empty( $bicb_post_ids ) ) {
+	foreach ( $bicb_post_ids as $bicb_post_id ) {
+		wp_delete_post( $bicb_post_id, true ); // Force delete (bypass trash).
 	}
 }
 

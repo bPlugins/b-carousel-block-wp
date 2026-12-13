@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-12T12:06:07+00:00\n"
+"POT-Creation-Date: 2026-12-13T03:24:33+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: b-carousel-block\n"
@@ -455,7 +455,7 @@ msgid "Some settings may change when effect will be changed."
 msgstr ""
 
 #: build/index.js:1
-msgid "Cube, coverflow, flip and cards effects, creative presets (zoom through, cover, push, stack, expand, shrink and grow, custom), holding the previous slide for the fade effect, and transitions (parallax blocks, a gap between slides and a stage tint from each item's accent colour) are available in Carousel Block Pro."
+msgid "Cube, coverflow, flip and cards effects, creative presets (zoom through, cover, push, stack, expand, shrink and grow, custom), holding the previous slide for the fade effect, and transitions (parallax blocks and a stage tint from each item's accent colour) are available in Carousel Block Pro."
 msgstr ""
 
 #: build/index.js:1

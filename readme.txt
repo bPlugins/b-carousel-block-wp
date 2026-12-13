@@ -88,7 +88,7 @@ https://youtube.com/watch?v=LPbxSxo8eP8
 
 [Carousel Block Pro](https://bplugins.com/products/b-carousel-block/pricing/) is a separate plugin. It adds:
 
-- **Layouts and Effects** – Masonry auto-scrolling rows, Cube, Coverflow, Flip and Cards transitions, Creative presets or a custom creative effect, vertical direction, parallax and a gap between slides.
+- **Layouts and Effects** – Masonry auto-scrolling rows, Cube, Coverflow, Flip and Cards transitions, Creative presets or a custom creative effect, vertical direction and parallax.
 - **Slides** – Lightbox, link on the caption, caption on hover or below the image with vertical alignment, and a title, thumbnail and accent color per slide.
 - **Playback** – Reverse direction, stop on the last slide, Free Mode and mousewheel control.
 - **Navigation and Pagination** – Text arrows and custom positions, Numbers, Thumbnails and Tabs pagination, Dynamic Bullets, autoplay progress and a second pagination.
@@ -235,7 +235,7 @@ You can post your questions on the [support forum here](https://wordpress.org/su
 * **Privacy:** Google Fonts are off by default. A font chosen in the Typography settings loads from Google only after an administrator turns on **Load Google Fonts** (Tools > Carousel Block > Settings).
 * **New:** Settings page in the dashboard (Tools > Carousel Block > Settings) with **Load Google Fonts** and an option to delete the plugin's data when it is uninstalled.
 * **Security:** Template Library imports are hardened: the template is fetched by the server, and only images from the template server are copied to the Media Library, by users who can upload files.
-* **Update:** Freemius Lite SDK 2.3.1. It never deactivates plugins. The opt-in screen opens only once, after the plugin is activated on its own (not after a bulk activation), and uses only images bundled with the plugin. Its scripts load only on the screens that use them.
+* **Update:** Freemius Lite SDK 2.3.2. It never deactivates plugins. The opt-in screen opens only once, after the plugin is activated on its own (not after a bulk activation), and uses only images bundled with the plugin. Its scripts load only on the screens that use them.
 * **Improvement:** While Carousel Block Pro is active, the free plugin stays idle and says so on the Plugins screen. It never deactivates Pro or itself.
 * **Improvement:** The license activation screen is no longer part of the free plugin.
 * **Removed:** The empty English (en_US) language files.
@@ -321,8 +321,8 @@ The JavaScript and CSS in the `build` folder are compiled. Their human-readable 
 
 * **Plugin source code:** [https://github.com/bPlugins/b-carousel-block-wp](https://github.com/bPlugins/b-carousel-block-wp)
 * **Source of each release:** every release from 1.3.0 on has a [tag](https://github.com/bPlugins/b-carousel-block-wp/tags) named after its version number. The tag that matches the Stable tag above holds the exact source of this version.
-* **Shared components that `src` imports:** [github.com/bPlugins/bpl-tools](https://github.com/bPlugins/bpl-tools), version [2.3.1](https://github.com/bPlugins/bpl-tools/tree/v2.3.1)
-* **Usage-tracking opt-in (`vendor/freemius-lite`):** the Freemius Lite SDK, [github.com/bPlugins/freemius-lite-sdk](https://github.com/bPlugins/freemius-lite-sdk), version [2.3.1](https://github.com/bPlugins/freemius-lite-sdk/tree/v2.3.1). Its `src` folder holds the source of `vendor/freemius-lite/build`.
+* **Shared components that `src` imports:** [github.com/bPlugins/bpl-tools](https://github.com/bPlugins/bpl-tools), version [3.0.0](https://github.com/bPlugins/bpl-tools/tree/v3.0.0)
+* **Usage-tracking opt-in (`vendor/freemius-lite`):** the Freemius Lite SDK, [github.com/bPlugins/freemius-lite-sdk](https://github.com/bPlugins/freemius-lite-sdk), version [2.3.2](https://github.com/bPlugins/freemius-lite-sdk/tree/v2.3.2). Its `src` folder holds the source of `vendor/freemius-lite/build`.
 
 To build it yourself, with Node.js 20.19 or later:
 
@@ -403,7 +403,7 @@ This plugin bundles the following third-party JavaScript/PHP libraries.
 * **License:** MIT – [https://github.com/nolimits4web/swiper/blob/master/LICENSE](https://github.com/nolimits4web/swiper/blob/master/LICENSE)
 * **Purpose:** Modern touch slider that powers the carousel, compiled into `build/index.js` (editor) and `build/view.js` (front end, loaded only on pages that show the block).
 
-= Freemius Lite SDK 2.3.1 =
+= Freemius Lite SDK 2.3.2 =
 * **Source:** [https://bplugins.com/](https://bplugins.com/)
 * **GitHub:** [https://github.com/bPlugins/freemius-lite-sdk](https://github.com/bPlugins/freemius-lite-sdk)
 * **License:** GPL-2.0-or-later – [https://www.gnu.org/licenses/gpl-2.0.html](https://www.gnu.org/licenses/gpl-2.0.html)

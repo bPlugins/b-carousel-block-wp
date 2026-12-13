@@ -71,7 +71,7 @@ const Options = ({ attributes, setAttributes, updateOptions }) => {
 			<br />
 			<small>{__('Some settings may change when effect will be changed.', 'b-carousel-block')}</small>
 
-			<Notice status='premium' isIcon={true}>{__('Cube, coverflow, flip and cards effects, creative presets (zoom through, cover, push, stack, expand, shrink and grow, custom), holding the previous slide for the fade effect, and transitions (parallax blocks, a gap between slides and a stage tint from each item\'s accent colour) are available in Carousel Block Pro.', 'b-carousel-block')}</Notice>
+			<Notice status='premium' isIcon={true}>{__('Cube, coverflow, flip and cards effects, creative presets (zoom through, cover, push, stack, expand, shrink and grow, custom), holding the previous slide for the fade effect, and transitions (parallax blocks and a stage tint from each item\'s accent colour) are available in Carousel Block Pro.', 'b-carousel-block')}</Notice>
 		</PanelBody>
 
 
