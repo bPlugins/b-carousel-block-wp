@@ -255,7 +255,7 @@ if ( function_exists( 'bicb_fs' ) || $bicb_pro_is_active() ) {
 						'adminUrl' => admin_url(),
 						'startUrl' => self::startUrl(),
 						'setupUrl' => \BICB\Onboarding::url(),
-						'deleteDataOnUninstall' => (bool) \BICB\Options::getOptions()['delete_data_on_uninstall'],
+						'deleteDataOnUninstall' => \BICB\Options::deleteDataOnUninstall(),
 						'uninstallNonce' => wp_create_nonce( 'bicbSaveUninstallOption' ),
 						'googleFonts' => \BICB\Options::googleFonts(),
 						'googleFontsNonce' => wp_create_nonce( 'bicbSaveGoogleFonts' )

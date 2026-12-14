@@ -247,16 +247,29 @@ jobs:
           wp plugin deactivate "$SLUG"
           wp plugin activate "$SLUG"
 
+      # Pro 1.2.x kept the uninstall choice in bicb_options; it moves into bicbOptions once and the old option is deleted.
+      - name: Options move from bicb_options into bicbOptions
+        run: |
+          wp() { $WP_ENV run cli wp "$@"; }
+          wp option delete bicbOptions >/dev/null 2>&1 || true
+          wp eval 'update_option( "bicb_options", [ "delete_data_on_uninstall" => true ] ); update_option( "bicb_template_consent", 1 );'
+          OUT=$(wp eval '$o = \BICB\Options::getOptions(); echo ( $o["deleteDataOnUninstall"] && $o["templateConsent"] && ! $o["googleFonts"] ) ? "ok" : "wrong";')
+          echo "$OUT" | grep -q ok || { echo "::error::bicb_options did not move into bicbOptions: $OUT"; exit 1; }
+          for o in bicb_options bicb_template_consent; do
+            if wp option get "$o" >/dev/null 2>&1; then echo "::error::$o survived the move"; exit 1; fi
+          done
+          wp option get bicbOptions --format=json
+
       # With "delete data" on, uninstalling the free plugin removes its options but keeps the
       # carousel posts: the 'bicb' post type belongs to Carousel Block Pro.
       - name: Uninstall keeps Pro's carousel posts
         run: |
           wp() { $WP_ENV run cli wp "$@"; }
-          wp eval 'update_option( "bicb_options", [ "delete_data_on_uninstall" => true ] );'
+          wp eval 'update_option( "bicbOptions", [ "deleteDataOnUninstall" => true ] );'
           CAROUSEL_ID=$(wp post create --post_type=bicb --post_status=publish --post_title='Pro carousel' --porcelain | grep -oE '^[0-9]+$' | tail -n1)
           wp plugin deactivate "$SLUG"
           wp plugin uninstall "$SLUG" --skip-delete
-          if wp option get bicb_options >/dev/null 2>&1; then echo "::error::bicb_options survived the uninstall"; exit 1; fi
+          if wp option get bicbOptions >/dev/null 2>&1; then echo "::error::bicbOptions survived the uninstall"; exit 1; fi
           [ "$(wp post get "$CAROUSEL_ID" --field=post_type)" = "bicb" ] || { echo "::error::uninstalling the free plugin deleted a 'bicb' post"; exit 1; }
           echo "options removed, carousel post $CAROUSEL_ID kept"
           wp plugin activate "$SLUG"

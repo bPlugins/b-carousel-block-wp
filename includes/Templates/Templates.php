@@ -15,15 +15,7 @@ require_once BICB_DIR_PATH . '/includes/Templates/Image.php';
  * and the requests carry no site URL.
  */
 class Templates {
-	/**
-	 * Option that says an administrator connected the library on this site.
-	 */
-	const CONSENT_OPTION = 'bicb_template_consent';
-
-	/**
-	 * Option that holds the favourite template IDs.
-	 */
-	const FAVORITES_OPTION = 'bicbFavoritesTemplates';
+	// The connection and the favorites are kept in bicbOptions (\BICB\Options): templateConsent and favoriteTemplates.
 
 	/**
 	 * This plugin's slug in the template library.
@@ -350,7 +342,7 @@ class Templates {
 
 		// Save when a favorites payload is posted, then return the current state
 		if ( isset( $_POST['favorites'] ) ) {
-			$before = get_option( self::FAVORITES_OPTION, $empty );
+			$before = \BICB\Options::getOptions()['favoriteTemplates'];
 
 			// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- a JSON string, and every decoded value is hard-cast through absint() below.
 			$raw = json_decode( wp_unslash( $_POST['favorites'] ), true );
@@ -361,7 +353,7 @@ class Templates {
 				'pages'		=> array_values( array_unique( array_map( 'absint', (array) ( $raw['pages'] ?? [] ) ) ) ),
 			];
 
-			update_option( self::FAVORITES_OPTION, $favorites, false );
+			\BICB\Options::updateOptions( [ 'favoriteTemplates' => $favorites ] );
 
 			// Tell the pattern library which templates were added or removed.
 			foreach ( [ 'patterns', 'pages' ] as $favType ) {
@@ -377,7 +369,7 @@ class Templates {
 			}
 		}
 
-		wp_send_json_success( get_option( self::FAVORITES_OPTION, $empty ) );
+		wp_send_json_success( wp_parse_args( (array) \BICB\Options::getOptions()['favoriteTemplates'], $empty ) );
 	}
 
 	/**
@@ -400,9 +392,9 @@ class Templates {
 		$allow = '1' === sanitize_text_field( wp_unslash( $_POST['allow'] ?? '' ) );
 
 		if ( $allow ) {
-			update_option( self::CONSENT_OPTION, 1 );
+			\BICB\Options::updateOptions( [ 'templateConsent' => true ] );
 		} else {
-			delete_option( self::CONSENT_OPTION );
+			\BICB\Options::updateOptions( [ 'templateConsent' => false ] );
 			self::clear_cache();
 		}
 
@@ -415,7 +407,7 @@ class Templates {
 	 * @return bool
 	 */
 	public static function has_consent() {
-		return (bool) get_option( self::CONSENT_OPTION, false );
+		return (bool) \BICB\Options::getOptions()['templateConsent'];
 	}
 
 	/**

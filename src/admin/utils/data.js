@@ -9,7 +9,7 @@ import thumbnail from '../images/thumbnail.png';
 const slug = 'b-carousel-block';
 
 export const dashboardInfo = (info) => {
-	const { version, startUrl, setupUrl = '', adminUrl = '' } = info;
+	const { version, startUrl, setupUrl = '', adminUrl = '', deleteDataOnUninstall = false, uninstallNonce = '', googleFonts = false, googleFontsNonce = '' } = info;
 
 	return {
 		name: 'Carousel Block',
@@ -41,7 +41,12 @@ export const dashboardInfo = (info) => {
 		startButton: {
 			label: __('Start Now', 'b-carousel-block'),
 			url: startUrl
-		}
+		},
+		// Settings page: the saved values and the nonces of their AJAX saves
+		deleteDataOnUninstall,
+		uninstallNonce,
+		googleFonts,
+		googleFontsNonce
 	}
 }
 

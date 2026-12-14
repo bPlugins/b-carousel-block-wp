@@ -13,8 +13,14 @@ if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
 	exit;
 }
 
-$bicb_options = get_option( 'bicb_options', [] );
-$bicb_delete_data = isset( $bicb_options['delete_data_on_uninstall'] ) ? $bicb_options['delete_data_on_uninstall'] : false;
+// Everything the plugin stores is in bicbOptions. Earlier versions kept the uninstall choice in bicb_options.
+$bicb_options = get_option( 'bicbOptions', false );
+if ( is_array( $bicb_options ) ) {
+	$bicb_delete_data = ! empty( $bicb_options['deleteDataOnUninstall'] );
+} else {
+	$bicb_legacy = get_option( 'bicb_options', [] );
+	$bicb_delete_data = ! empty( $bicb_legacy['delete_data_on_uninstall'] );
+}
 
 if ( ! $bicb_delete_data ) {
 	return;
@@ -35,12 +41,10 @@ foreach ( get_plugins() as $bicb_plugin_file => $bicb_plugin_data ) {
 // Saved carousels (the 'bicb' post type and its shortcode) belong to Carousel Block Pro; the free plugin has neither,
 // so it leaves them alone. Pro's own uninstall deletes them.
 
-// Delete plugin options (Load Google Fonts and the uninstall choice live in bicb_options).
-delete_option( 'bicb_options' );
-delete_option( 'bicbFavoritesTemplates' ); // Template Library favorites.
-delete_option( 'bicb_onboarding_editor' ); // Setup wizard.
-delete_option( 'bicb_onboarding_completed' );
-delete_option( 'bicb_template_consent' ); // Template Library connection.
+// Delete the plugin's options: bicbOptions (settings, Template Library connection and favorites) and those of earlier versions.
+foreach ( [ 'bicbOptions', 'bicb_options', 'bicbFavoritesTemplates', 'bicb_template_consent', 'bicb_onboarding_editor', 'bicb_onboarding_completed' ] as $bicb_option ) {
+	delete_option( $bicb_option );
+}
 foreach ( [ 'patterns', 'pages' ] as $bicb_type ) { // Cached template categories and counts.
 	delete_transient( 'bicb_templates_main_' . $bicb_type );
 	delete_transient( 'bicb_templates_counts_' . $bicb_type );

@@ -17,15 +17,6 @@ class Onboarding {
 	const SLUG		= 'bicb-setup';
 	const ACTION	= 'bicb_save_onboarding';
 
-	const OPTION_EDITOR		= 'bicb_onboarding_editor';
-	const OPTION_COMPLETED	= 'bicb_onboarding_completed';
-
-	/**
-	 * The ways a user can add carousels. The free wizard no longer asks (the shortcode is part of Pro), but the
-	 * values stay valid so an answer saved by an earlier version, or by Pro, is still accepted.
-	 */
-	const EDITORS = [ 'gutenberg', 'shortcode', 'elementor' ];
-
 	/**
 	 * Registers hooks.
 	 */
@@ -128,16 +119,13 @@ class Onboarding {
 				'nonce'			=> wp_create_nonce( self::ACTION ),
 				'exitUrl'		=> self::dashboardUrl( '/welcome' ),
 				'startUrl'		=> \BICBPlugin::startUrl(),
-				'compareUrl'	=> self::dashboardUrl( '/feature-comparison' ),
-				'values'		=> [
-					'editor' => get_option( self::OPTION_EDITOR, '' )
-				]
+				'compareUrl'	=> self::dashboardUrl( '/feature-comparison' )
 			] ) ); ?>'
 		></div>
 	<?php }
 
 	/**
-	 * Saves the wizard. Every forward step posts the whole value set, so the save is idempotent.
+	 * Answers the wizard's saves. The answers are only used inside the wizard, so nothing is stored.
 	 *
 	 * @return void
 	 */
@@ -146,18 +134,6 @@ class Onboarding {
 
 		if ( ! current_user_can( 'manage_options' ) ) {
 			wp_send_json_error( __( 'Insufficient Permissions', 'b-carousel-block' ), 403 );
-		}
-
-		if ( isset( $_POST['editor'] ) ) {
-			$editor = sanitize_key( wp_unslash( $_POST['editor'] ) );
-
-			if ( in_array( $editor, self::EDITORS, true ) ) {
-				update_option( self::OPTION_EDITOR, $editor, false );
-			}
-		}
-
-		if ( ! empty( $_POST['completed'] ) && rest_sanitize_boolean( wp_unslash( $_POST['completed'] ) ) ) {
-			update_option( self::OPTION_COMPLETED, BICB_VERSION, false );
 		}
 
 		wp_send_json_success( [ 'saved' => true ] );
