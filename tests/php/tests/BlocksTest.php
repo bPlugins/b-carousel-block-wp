@@ -41,7 +41,7 @@ class BlocksTest extends WP_UnitTestCase {
 	 * Every block in build/ is registered and renders through render.php.
 	 */
 	public function test_blocks_are_registered() {
-		$files = glob( BICB_DIR_PATH . 'build/{,*/}block.json', GLOB_BRACE );
+		$files = array_merge( glob( BICB_DIR_PATH . 'build/block.json' ) ?: [], glob( BICB_DIR_PATH . 'build/*/block.json' ) ?: [] );   // no GLOB_BRACE: musl (Alpine) PHP lacks it
 		$this->assertNotEmpty( $files );
 
 		foreach ( $files as $file ) {
