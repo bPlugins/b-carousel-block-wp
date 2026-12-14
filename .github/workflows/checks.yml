@@ -251,8 +251,8 @@ jobs:
       - name: Options move from bicb_options into bicbOptions
         run: |
           wp() { $WP_ENV run cli wp "$@"; }
-          wp option delete bicbOptions >/dev/null 2>&1 || true
-          wp eval 'update_option( "bicb_options", [ "delete_data_on_uninstall" => true ] ); update_option( "bicb_template_consent", 1 );'
+          # One eval, after WordPress loaded: loading the plugin already creates bicbOptions when it is missing.
+          wp eval 'delete_option( "bicbOptions" ); update_option( "bicb_options", [ "delete_data_on_uninstall" => true ] ); update_option( "bicb_template_consent", 1 );'
           OUT=$(wp eval '$o = \BICB\Options::getOptions(); echo ( $o["deleteDataOnUninstall"] && $o["templateConsent"] && ! $o["googleFonts"] ) ? "ok" : "wrong";')
           echo "$OUT" | grep -q ok || { echo "::error::bicb_options did not move into bicbOptions: $OUT"; exit 1; }
           for o in bicb_options bicb_template_consent; do
