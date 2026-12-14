@@ -214,36 +214,19 @@ You can post your questions on the [support forum here](https://wordpress.org/su
 
 == Changelog ==
 
-= 1.3.0 - 17 Oct 2026 =
-* **New:** Custom Blocks/Content Source: Build each slide from any blocks in a full block editor window, with per-slide background, padding, border and radius.
-* **New:** Template Library: Browse and import ready-made carousel patterns from the block editor toolbar, with favorites and automatic import of the template images.
-* **New:** Carousel Border and Radius: Set a border and corner radius for the whole carousel, in the Style tab's Carousel panel.
-* **New:** Item Border and Radius: Set a border and corner radius for each carousel item.
-* **New:** Autoplay in the Editor: Autoplay now runs in the block editor, so you can preview the delay, speed and autoplay progress while you edit.
-* **New:** Element Animations: Entrance animations for blocks in Custom Blocks slides - **Fade**, **Fade Up**, **Fade Down**, **Slide From Left**, **Slide From Right** and **Zoom In** - with duration and delay. The Image source gets image and caption animations with the same effects.
-* **New:** Layer Click Action: A block in a Custom Blocks slide can move the carousel to the next, previous or a chosen slide when clicked, or be marked as decorative so screen readers skip it.
-* **New:** Navigation: **Plain**, **Circle** and **Square** arrow styles, eight positions including **Center Split**, an option to place top/bottom arrows inside the slider, screen-reader labels, separate Next arrow colors and an arrow border width.
-* **New:** Pagination: **Bullets**, **Pills**, **Fraction** and **Progress Bar** types at the bottom, top, left or right of the slider, with left/right columns inside or beside the slider and a vertical direction for bullets and pills.
-* **Free:** **Touch Move**, **Disable on Interaction**, **Pause on Mouse Enter** and **Show On Tablet/Mobile** for the arrows and pagination no longer require Pro.
-* **Improvement:** Carousel Items: The Duplicate and Remove icons are now buttons that work with the keyboard and screen readers.
-* **Fix:** Columns: The Tablet column count now applies from 641px to 1024px wide, matching the rest of the block's responsive settings - before, screens wider than 768px used the Desktop count. The editor's Tablet and Mobile previews now show the matching column count.
-* **Fix:** Caption: The caption padding Reset button set the bottom padding to 50px instead of 5px.
-* **Privacy:** Template Library: Nothing is requested from the template server until an administrator clicks **Connect** in the library, and its requests no longer carry your site address.
-* **Privacy:** The dashboard loads nothing from other sites: its images and the plan details are bundled, and the demos, tutorial videos and checkout open in a new tab.
-* **Privacy:** The demo images of the block patterns and new carousels are bundled with the plugin.
-* **Improvement:** A new Custom Blocks carousel starts with neutral demo slides; their buttons no longer link to other bPlugins products.
-* **Privacy:** Google Fonts are off by default. A font chosen in the Typography settings loads from Google only after an administrator turns on **Load Google Fonts** (Tools > Carousel Block > Settings).
-* **New:** Settings page in the dashboard (Tools > Carousel Block > Settings) with **Load Google Fonts** and an option to delete the plugin's data when it is uninstalled.
-* **Security:** Template Library imports are hardened: the template is fetched by the server, and only images from the template server are copied to the Media Library, by users who can upload files.
-* **Update:** Freemius Lite SDK 2.3.2. It never deactivates plugins. The opt-in screen opens only once, after the plugin is activated on its own (not after a bulk activation), and uses only images bundled with the plugin. Its scripts load only on the screens that use them.
-* **Improvement:** While Carousel Block Pro is active, the free plugin stays idle and says so on the Plugins screen. It never deactivates Pro or itself.
-* **Improvement:** The license activation screen is no longer part of the free plugin.
-* **Removed:** The empty English (en_US) language files.
-* **Readme:** New External services section, build steps naming the exact source of each release, and tested up to WordPress 7.2.
-* **Security:** A slide link now has to be a relative address or use a protocol WordPress allows in posts, such as web, email, phone or SMS; a saved javascript: or data: link no longer becomes a link.
-* **Update:** Swiper 14.5.0 (was 11.2.6), the current release of the carousel engine.
-* **Security:** Arrow and pagination sizes, the arrow border width and the custom positions are checked before they go into the carousel's styles, so they can no longer add other CSS to the page.
-* **Fix:** With "delete data" on, deleting the plugin no longer deletes the carousels saved with Carousel Block Pro.
+= 1.3.0 - 15 Dec 2026 =
+* **New:** Custom Blocks source: build each slide from any blocks.
+* **New:** Template Library with ready-made carousel patterns.
+* **New:** Element animations for slide blocks, images and captions.
+* **New:** More arrow styles and positions, and Bullets, Pills, Fraction and Progress Bar pagination.
+* **New:** Carousel and item border and radius, and autoplay in the editor.
+* **New:** Settings page with Load Google Fonts and delete data on uninstall.
+* **Free:** Touch Move, Disable on Interaction, Pause on Mouse Enter and device visibility for arrows and pagination.
+* **Security:** Safer slide links, style values and template imports.
+* **Privacy:** Google Fonts are off by default, and nothing loads from other sites until you choose it.
+* **Fix:** Tablet column count and caption padding reset, and uninstall keeps the carousels saved with Pro.
+* **Update:** Swiper 14.5.0 and Freemius Lite SDK 2.3.2.
+* **Readme:** New External services section, and tested up to WordPress 7.2.
 
 = 1.2.3 - 07 Jun 2026 =
 * **Update:** SDK
