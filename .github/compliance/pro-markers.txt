@@ -1,0 +1,18 @@
+# Identifiers that only Pro code has. If one shows up in the free build, Pro code got bundled
+# into it (WordPress.org guideline 5: no locked features in the free plugin).
+# One Python regex per line; `#` starts a comment. Read by guidelines.py trialware.
+# Add a line whenever a new Pro feature gets a name of its own.
+
+# Licence: the editor's premium flag, its filter, and the Activation page
+\bbicbpipecheck\b
+\bbicb_is_premium\b
+\bLicenseActivation\b
+\blicenseActiveNonce\b
+
+# Saved carousels: the 'bicb' post type screen and its [bicb id=""] shortcode
+post_type=bicb
+\[bicb id=
+
+# Layouts and layers only Pro has: Masonry rows and the overlay layer
+\bbicbMasonry
+\bbicbOverlay

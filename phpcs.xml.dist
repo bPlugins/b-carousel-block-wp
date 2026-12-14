@@ -1,6 +1,6 @@
 <?xml version="1.0"?>
 <ruleset name="Carousel Block">
-	<description>The WordPress coding-standard rules a WordPress.org review checks (security, database, i18n, prefixes, WordPress and PHP function use) plus PHP 7.4 compatibility. Formatting rules are left out.</description>
+	<description>WordPress coding standards with the bPlugins house style (camelCase names, short arrays, tab-aligned assignments).</description>
 
 	<!-- Sniff the shipping tree. `phpcs` with no arguments uses this. -->
 	<file>.</file>
@@ -20,21 +20,26 @@
 	<config name="minimum_wp_version" value="6.5"/>
 	<config name="testVersion" value="7.4-"/>
 
-	<rule ref="WordPress.Security"/>
-	<rule ref="WordPress.DB"/>
-	<rule ref="WordPress.WP"/>
-	<rule ref="WordPress.PHP">
-		<!-- House style -->
-		<exclude name="WordPress.PHP.YodaConditions"/>
+	<rule ref="WordPress">
+		<!-- House style: camelCase variables and methods, PascalCase class files -->
+		<exclude name="WordPress.NamingConventions.ValidVariableName"/>
+		<exclude name="WordPress.NamingConventions.ValidFunctionName"/>
+		<exclude name="WordPress.Files.FileName"/>
+
+		<!-- House style: short array syntax and tab-aligned assignments -->
+		<exclude name="Universal.Arrays.DisallowShortArraySyntax"/>
+		<exclude name="Universal.WhiteSpace.DisallowInlineTabs"/>
+		<exclude name="Generic.Formatting.MultipleStatementAlignment"/>
+		<exclude name="WordPress.Arrays.MultipleStatementAlignment"/>
+
+		<!-- Class and method docblocks are required; a file-level docblock is not -->
+		<exclude name="Squiz.Commenting.FileComment"/>
+		<exclude name="Squiz.Commenting.InlineComment.InvalidEndChar"/>
 	</rule>
-	<rule ref="WordPress.NamingConventions.PrefixAllGlobals">
-		<properties>
-			<property name="prefixes" type="array">
-				<element value="bicb"/>
-				<element value="BICB"/>
-			</property>
-		</properties>
-	</rule>
+
+	<!-- Everything newer than the declared minimum PHP is an error -->
+	<rule ref="PHPCompatibilityWP"/>
+
 	<rule ref="WordPress.WP.I18n">
 		<properties>
 			<property name="text_domain" type="array">
@@ -43,6 +48,12 @@
 		</properties>
 	</rule>
 
-	<!-- Everything newer than the declared minimum PHP is an error -->
-	<rule ref="PHPCompatibilityWP"/>
+	<rule ref="WordPress.NamingConventions.PrefixAllGlobals">
+		<properties>
+			<property name="prefixes" type="array">
+				<element value="bicb"/>
+				<element value="BICB"/>
+			</property>
+		</properties>
+	</rule>
 </ruleset>

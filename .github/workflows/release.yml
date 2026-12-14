@@ -1,0 +1,149 @@
+name: Release → GitHub (+ WordPress.org when enabled)
+
+# `npm run release` (from development, after testing is green) tags the
+# `testing` commit as 1.3.1 and pushes the tag. This workflow then:
+#   1. re-runs every gate on the tagged tree (checks.yml)
+#   2. verifies tag = Version header = readme Stable tag
+#   3. packs b-carousel-block-1.3.1.zip and publishes a GitHub Release, its notes taken from
+#      the 1.3.1 entry under == Changelog == in readme.txt
+#   4. ONLY when the repository variable WPORG_DEPLOY is "true": refuses if tags/1.3.1 already
+#      exists on WordPress.org, then commits the tree to WordPress.org SVN (trunk + tags/1.3.1).
+#      Without that variable a tag publishes the GitHub Release and nothing else.
+#
+# Secrets (WordPress.org deploy only): SVN_USERNAME, SVN_PASSWORD (a committer on the wordpress.org plugin)
+
+on:
+  push:
+    tags:
+      - '[0-9]+.[0-9]+.[0-9]+'
+  workflow_dispatch:   # re-run for the tag selected in "Use workflow from"
+
+env:
+  SLUG: b-carousel-block
+
+concurrency:
+  group: release-${{ github.ref_name }}
+  cancel-in-progress: false   # never interrupt an SVN commit
+
+jobs:
+  checks:
+    name: Checks
+    uses: ./.github/workflows/checks.yml
+    with:
+      slug: b-carousel-block
+      main_file: index.php
+      plugin_check_blocking: true
+      phpcs_blocking: false          # coding standards report as annotations only
+      free_build: true               # WordPress.org build: no Pro or licence code
+    secrets: inherit
+
+  release:
+    name: Publish
+    needs: checks   # runs only when EVERY job in checks.yml succeeded
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write   # GitHub Release
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: ${{ env.SLUG }}
+
+      - name: Verify tag = Version = Stable tag
+        id: ver
+        working-directory: ${{ env.SLUG }}
+        run: |
+          VERSION="$GITHUB_REF_NAME"
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::'$VERSION' is not a version tag"; exit 1; }
+          HEADER=$(grep -m1 -iE '^\s*\*?\s*Version:' index.php | sed -E 's/.*Version:\s*//' | tr -d '\r ')
+          STABLE=$(grep -m1 -iE '^\s*Stable tag:' readme.txt | sed -E 's/.*Stable tag:\s*//' | tr -d '\r ')
+          echo "tag=$VERSION header=$HEADER stable=$STABLE"
+          [ "$HEADER" = "$VERSION" ] || { echo "::error::index.php Version is $HEADER, tag is $VERSION"; exit 1; }
+          [ "$STABLE" = "$VERSION" ] || { echo "::error::readme.txt Stable tag is $STABLE, tag is $VERSION"; exit 1; }
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Install Subversion
+        if: vars.WPORG_DEPLOY == 'true'
+        run: sudo apt-get update -q && sudo apt-get install -y -q subversion
+
+      - name: Refuse to overwrite a published version
+        if: vars.WPORG_DEPLOY == 'true'
+        env:
+          VERSION: ${{ steps.ver.outputs.version }}
+        run: |
+          if svn ls "https://plugins.svn.wordpress.org/$SLUG/tags/$VERSION/" >/dev/null 2>&1; then
+            echo "::error::tags/$VERSION already exists on WordPress.org — bump the version instead"; exit 1
+          fi
+          echo "tags/$VERSION is free on WordPress.org"
+
+      # The tag's tree is the shipping set plus the CI files and the public source (src/, package.json,
+      # package-lock.json, webpack.config.js, babel.config.js, .eslintrc.js: guideline 4); those are stripped here.
+      - name: Stage distribution tree + zip
+        id: dist
+        env:
+          VERSION: ${{ steps.ver.outputs.version }}
+        run: |
+          rm -rf dist && mkdir -p "dist/$SLUG"
+          rsync -a --exclude='.git' --exclude='.github' --exclude='.gitignore' --exclude='.gitattributes' --exclude='.DS_Store' \
+            --exclude='tests' --exclude='phpcs.xml.dist' \
+            --exclude='/src' --exclude='/package.json' --exclude='/package-lock.json' --exclude='/webpack.config.js' --exclude='/babel.config.js' --exclude='/.eslintrc.js' \
+            "$SLUG/" "dist/$SLUG/"
+          ZIP="$SLUG-$VERSION.zip"
+          (cd dist && zip -rq "../$ZIP" "$SLUG")
+          echo "zip=$ZIP" >> "$GITHUB_OUTPUT"
+          echo "dir=dist/$SLUG" >> "$GITHUB_OUTPUT"
+          { echo "### Shipping $SLUG $VERSION"; echo '```'; unzip -l "$ZIP" | tail -n +4; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+      # The changelog entry for this version, from readme.txt; GitHub's commit list follows it.
+      - name: Release notes from the readme changelog
+        id: notes
+        working-directory: ${{ env.SLUG }}
+        env:
+          VERSION: ${{ steps.ver.outputs.version }}
+        run: |
+          python3 - <<'PY'
+          import os, re
+          version = os.environ["VERSION"]
+          text = open("readme.txt", encoding="utf-8").read().replace("\r", "")
+          log = re.split(r"^==\s*Changelog\s*==\s*$", text, flags=re.M | re.I)
+          log = re.split(r"^==[^=].*==\s*$", log[1], flags=re.M)[0] if len(log) > 1 else ""
+          entries = re.split(r"^=\s*(.+?)\s*=\s*$", log, flags=re.M)
+          body = next((entries[i + 1].strip() for i in range(1, len(entries), 2) if re.match(re.escape(version) + r"\b", entries[i])), "")
+          if not body:
+              print(f"::warning file=readme.txt::No changelog entry for {version}; the release lists commits only")
+          open(os.path.join(os.environ["RUNNER_TEMP"], "notes.md"), "w").write(body + "\n")
+          print(body)
+          PY
+          echo "path=$RUNNER_TEMP/notes.md" >> "$GITHUB_OUTPUT"
+
+      - name: GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: ${{ env.SLUG }} ${{ steps.ver.outputs.version }}
+          files: ${{ steps.dist.outputs.zip }}
+          body_path: ${{ steps.notes.outputs.path }}
+          generate_release_notes: true   # appended after the changelog entry
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Commit to WordPress.org SVN
+        if: vars.WPORG_DEPLOY == 'true'
+        uses: 10up/action-wordpress-plugin-deploy@stable
+        env:
+          SVN_USERNAME: ${{ secrets.SVN_USERNAME }}
+          SVN_PASSWORD: ${{ secrets.SVN_PASSWORD }}
+          SLUG: ${{ env.SLUG }}
+          VERSION: ${{ steps.ver.outputs.version }}
+          BUILD_DIR: ${{ steps.dist.outputs.dir }}
+          ASSETS_DIR: ${{ env.SLUG }}/.wordpress-org   # banners/icons/screenshots, if you add that folder
+
+      - name: Summary
+        env:
+          VERSION: ${{ steps.ver.outputs.version }}
+          DEPLOY: ${{ vars.WPORG_DEPLOY }}
+        run: |
+          if [ "$DEPLOY" = "true" ]; then
+            echo "✅ $SLUG $VERSION is on https://plugins.trac.wordpress.org/browser/$SLUG/tags/$VERSION" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "✅ $SLUG $VERSION published as a GitHub Release only (WPORG_DEPLOY is not \"true\", so nothing went to WordPress.org)" >> "$GITHUB_STEP_SUMMARY"
+          fi
