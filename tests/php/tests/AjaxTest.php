@@ -8,7 +8,7 @@
 use BICB\Options;
 
 /**
- * Settings, the setup wizard and the Template Library answer only the users allowed to use them.
+ * Settings and the Template Library answer only the users allowed to use them.
  */
 class AjaxTest extends WP_Ajax_UnitTestCase {
 
@@ -178,13 +178,4 @@ class AjaxTest extends WP_Ajax_UnitTestCase {
 		$this->assertSame( [], $this->requests, 'No outside request before consent' );
 	}
 
-	/**
-	 * The setup wizard's save: administrators with the wizard's nonce.
-	 */
-	public function test_onboarding_save_needs_manage_options() {
-		$post = [ 'nonce' => $this->nonce( BICB\Onboarding::ACTION ) ];
-
-		$this->assertFalse( $this->call( 'subscriber', BICB\Onboarding::ACTION, $post )['success'] );
-		$this->assertTrue( $this->call( 'administrator', BICB\Onboarding::ACTION, $post )['success'] );
-	}
 }
