@@ -1,0 +1,1157 @@
+// SwiperControls - static layout for arrows/pagination that sit beside `.swiper` inside `.bicbSlider`.
+// Placement comes from the wrapper classes (navPos*, navInside/navOutside, pagPos*, pagAlign*, pagType*: camelCase, e.g. navPosBottomCenter);
+// sizes and colours come from the --bpl-* variables getControlsCSS writes on the wrapper.
+// Child combinators keep a carousel nested inside a slide from inheriting the outer one's controls.
+// --bicb-band-left/right are extra side bands for a left/right-center pagination placed outside; they sit outside the
+// arrow gutters (--bicb-pad-x), and default to 0 so nothing moves without one.
+
+// The pagination being styled: the main one (which can also sit between the arrows) or the second one. Set by `pagination-styles`
+$pag-el: 'bicbSliderPagination';
+$pag-with-nav: true;
+
+// Standalone pagination or the one sitting between the arrows; a mixin (not a string) keeps `&` on both branches
+@mixin pag {
+	@if $pag-with-nav {
+		> .#{$pag-el},
+		> .bicbSliderNav > .#{$pag-el} {
+			@content;
+		}
+	} @else {
+		> .#{$pag-el} {
+			@content;
+		}
+	}
+}
+
+$bullet: '.swiper-pagination-bullet';
+$active: '.swiper-pagination-bullet-active';
+
+.bicbSlider {
+	position: relative;
+	box-sizing: border-box;
+	// Reserved bands for controls drawn outside the track (0 when nothing sits outside)
+	padding: var(--bicb-pad-top, 0px) calc(var(--bicb-pad-x, 0px) + var(--bicb-band-right, 0px)) var(--bicb-pad-bottom, 0px) calc(var(--bicb-pad-x, 0px) + var(--bicb-band-left, 0px));
+
+	// Navigation
+	> .bicbSliderNav {
+		position: absolute;
+		z-index: 10;
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		margin: 0;
+		padding: 0;
+		// The group box can cover the track; only its children take clicks
+		pointer-events: none;
+
+		> * {
+			pointer-events: auto;
+		}
+
+		> .bicbSliderNavPrev,
+		> .bicbSliderNavNext {
+			appearance: none;
+			box-sizing: border-box;
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			flex-shrink: 0;
+			width: var(--bicb-nav-size, 40px);
+			height: var(--bicb-nav-size, 40px);
+			margin: 0;
+			padding: 0;
+			font: inherit;
+			font-size: var(--bicb-nav-icon-size, 25px);
+			line-height: 1;
+			color: var(--bicb-nav-color, #fff);
+			background: var(--bicb-nav-bg, transparent);
+			border: var(--bicb-nav-border-width, 0px) solid var(--bicb-nav-border, transparent);
+			border-radius: var(--bicb-nav-radius, 0);
+			box-shadow: none;
+			text-decoration: none;
+			cursor: pointer;
+			transition: color .2s ease, background-color .2s ease, border-color .2s ease, opacity .2s ease;
+
+			.bicbSliderNavIcon {
+				display: block;
+				width: 1em;
+				height: 1em;
+			}
+
+			&:hover:not(.swiper-button-disabled),
+			&:focus-visible {
+				color: var(--bicb-nav-hover-color, var(--bicb-nav-color, #fff));
+				background: var(--bicb-nav-hover-bg, var(--bicb-nav-bg, transparent));
+				border-color: var(--bicb-nav-hover-border, var(--bicb-nav-border, transparent));
+			}
+
+			&:focus-visible {
+				outline: 2px solid currentColor;
+				outline-offset: 2px;
+			}
+
+			// Swiper locks the arrows when every slide already fits
+			&.swiper-button-lock {
+				display: none;
+			}
+		}
+	}
+
+	&.navStyleText > .bicbSliderNav {
+
+		> .bicbSliderNavPrev,
+		> .bicbSliderNavNext {
+			width: auto;
+			min-width: var(--bicb-nav-size, 40px);
+			padding: 0 8px;
+			font-size: max(13px, calc(var(--bicb-nav-icon-size, 25px) * .6));
+			font-weight: 600;
+			letter-spacing: .02em;
+		}
+	}
+
+	// Sides: the group spans the track box, the buttons split to its edges and centre vertically
+	&.navPosSidesInside,
+	&.navPosSidesOutside,
+	&.navPosCenterSplit {
+		> .bicbSliderNav {
+			display: block;
+			top: var(--bicb-pad-top, 0px);
+			bottom: var(--bicb-pad-bottom, 0px);
+			left: var(--bicb-band-left, 0px);
+			right: var(--bicb-band-right, 0px);
+
+			> .bicbSliderNavPrev,
+			> .bicbSliderNavNext {
+				position: absolute;
+				top: 50%;
+				transform: translateY(-50%);
+			}
+		}
+	}
+
+	&.navPosSidesInside > .bicbSliderNav {
+		> .bicbSliderNavPrev {
+			left: 10px;
+		}
+
+		> .bicbSliderNavNext {
+			right: 10px;
+		}
+	}
+
+	// Centre split: the pair hugs the middle of the track, --bicb-nav-split-gap apart
+	&.navPosCenterSplit > .bicbSliderNav {
+		> .bicbSliderNavPrev {
+			right: calc(50% + var(--bicb-nav-split-gap, 120px) / 2);
+		}
+
+		> .bicbSliderNavNext {
+			left: calc(50% + var(--bicb-nav-split-gap, 120px) / 2);
+		}
+	}
+
+	// Centred in the reserved side gutters (gutter = size + 16px)
+	&.navPosSidesOutside > .bicbSliderNav {
+		> .bicbSliderNavPrev {
+			left: calc((var(--bicb-pad-x, 0px) - var(--bicb-nav-size, 40px)) / 2);
+		}
+
+		> .bicbSliderNavNext {
+			right: calc((var(--bicb-pad-x, 0px) - var(--bicb-nav-size, 40px)) / 2);
+		}
+	}
+
+	// Rows: the arrows stay grouped with an 8px gap
+	&.navPosTopLeft,
+	&.navPosTopRight {
+		&.navOutside > .bicbSliderNav {
+			// Filling the band lines the group up with an outside pagination row on the same edge
+			top: 0;
+			height: var(--bicb-pad-top, 0px);
+		}
+
+		&.navInside > .bicbSliderNav {
+			top: calc(var(--bicb-pad-top, 0px) + 10px);
+		}
+	}
+
+	&.navPosBottomLeft,
+	&.navPosBottomCenter,
+	&.navPosBottomRight {
+		&.navOutside > .bicbSliderNav {
+			bottom: 0;
+			height: var(--bicb-pad-bottom, 0px);
+		}
+
+		&.navInside > .bicbSliderNav {
+			bottom: calc(var(--bicb-pad-bottom, 0px) + 10px);
+		}
+	}
+
+	&.navPosTopLeft,
+	&.navPosBottomLeft {
+		> .bicbSliderNav {
+			left: calc(var(--bicb-pad-x, 0px) + var(--bicb-band-left, 0px));
+		}
+
+		&.navInside > .bicbSliderNav {
+			left: calc(var(--bicb-pad-x, 0px) + var(--bicb-band-left, 0px) + 10px);
+		}
+	}
+
+	&.navPosTopRight,
+	&.navPosBottomRight {
+		> .bicbSliderNav {
+			right: calc(var(--bicb-pad-x, 0px) + var(--bicb-band-right, 0px));
+		}
+
+		&.navInside > .bicbSliderNav {
+			right: calc(var(--bicb-pad-x, 0px) + var(--bicb-band-right, 0px) + 10px);
+		}
+	}
+
+	&.navPosBottomCenter > .bicbSliderNav {
+		left: 50%;
+		transform: translateX(-50%);
+	}
+
+	// Custom: top/right/bottom/left come from getControlsCSS
+	&.navPosCustom > .bicbSliderNav {
+		top: auto;
+		right: auto;
+		bottom: auto;
+		left: auto;
+	}
+}
+
+// Pagination - four-class selectors so they beat Swiper's own `.swiper-pagination-*` placement rules in any load order
+@mixin pag-box($top: auto, $bottom: auto) {
+	top: $top;
+	bottom: $bottom;
+	left: calc(var(--bicb-pad-x, 0px) + var(--bicb-band-left, 0px));
+	right: calc(var(--bicb-pad-x, 0px) + var(--bicb-band-right, 0px));
+	width: auto;
+	transform: none;
+}
+
+// $p: class prefix ('pag' | 'pag2'), $has: wrapper flag, $el: pagination element class, $with-nav: it can sit between the arrows
+@mixin pagination-styles($p, $has, $el, $with-nav) {
+	$pag-el: $el !global;
+	$pag-with-nav: $with-nav !global;
+
+	.bicbSlider.#{$has} {
+		@include pag {
+			box-sizing: border-box;
+			z-index: 10;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			flex-wrap: nowrap;
+			gap: 8px;
+			// Never wider than the wrapper (or the arrow row it sits in); a strip that still overflows scrolls (.isOverflow)
+			min-width: 0;
+			max-width: 100%;
+			margin: 0;
+			padding: 0;
+			line-height: 1;
+			text-align: center;
+
+			&.swiper-pagination-lock,
+			&.swiper-pagination-disabled {
+				display: none;
+			}
+
+			> #{$bullet} {
+				appearance: none;
+				box-sizing: border-box;
+				display: inline-block;
+				flex-shrink: 0;
+				margin: 0;
+				padding: 0;
+				border: 0;
+				box-shadow: none;
+				opacity: 1;
+				font: inherit;
+				line-height: 1;
+				color: inherit;
+				background: var(--bicb-pag-color, #146ef540);
+				cursor: pointer;
+				transition: width .3s ease, background-color .3s ease, color .3s ease, opacity .3s ease, outline-color .3s ease, transform .2s ease, left .2s ease;
+
+				&:focus-visible {
+					outline: 2px solid var(--bicb-pag-active, #146ef5);
+					outline-offset: 2px;
+				}
+			}
+
+			&:not(.swiper-pagination-clickable) > #{$bullet} {
+				cursor: default;
+			}
+		}
+
+		> .#{$el} {
+			position: absolute;
+		}
+
+		&.#{$p}PosBottomInside > .#{$el} {
+			@include pag-box(auto, calc(var(--bicb-pad-bottom, 0px) + 10px));
+			padding: 0 10px;
+		}
+
+		&.#{$p}PosBottomOutside > .#{$el} {
+			@include pag-box(auto, 0);
+			height: var(--bicb-pad-bottom, 0px);
+		}
+
+		&.#{$p}PosTopOutside > .#{$el} {
+			@include pag-box(0, auto);
+			height: var(--bicb-pad-top, 0px);
+		}
+
+		// Custom: top/right/bottom/left come from getControlsCSS
+		&.#{$p}PosCustom > .#{$el} {
+			top: auto;
+			right: auto;
+			bottom: auto;
+			left: auto;
+			width: auto;
+			transform: none;
+		}
+
+		@if $with-nav {
+			&.#{$p}PosWithNavigation > .bicbSliderNav > .#{$el} {
+				position: relative;
+				inset: auto;
+				flex: 0 1 auto;
+				width: auto;
+				transform: none;
+			}
+
+			// The arrow row holding the strip stays within the track, so the strip shrinks between the arrows instead
+			&.#{$p}PosWithNavigation > .bicbSliderNav {
+				max-width: calc(100% - var(--bicb-pad-x, 0px) * 2 - var(--bicb-band-left, 0px) - var(--bicb-band-right, 0px));
+			}
+		}
+
+		&.#{$p}AlignLeft > .#{$el} {
+			justify-content: flex-start;
+		}
+
+		&.#{$p}AlignRight > .#{$el} {
+			justify-content: flex-end;
+		}
+
+		// Dynamic bullets: Swiper fixes the box width and offsets bullets by their outer size, so use margins (not gap) and align the box itself
+		@include pag {
+			&.swiper-pagination-bullets-dynamic {
+				gap: 0;
+				padding: 0;
+				overflow: hidden;
+
+				> #{$bullet} {
+					position: relative;
+					margin: 0 4px;
+					transform: scale(.33);
+				}
+
+				> #{$active},
+				> .swiper-pagination-bullet-active-main {
+					transform: scale(1);
+				}
+
+				> .swiper-pagination-bullet-active-prev,
+				> .swiper-pagination-bullet-active-next {
+					transform: scale(.66);
+				}
+
+				> .swiper-pagination-bullet-active-prev-prev,
+				> .swiper-pagination-bullet-active-next-next {
+					transform: scale(.33);
+				}
+			}
+		}
+
+		&.#{$p}AlignCenter > .#{$el}.swiper-pagination-bullets-dynamic {
+			margin-inline: auto;
+		}
+
+		&.#{$p}AlignRight > .#{$el}.swiper-pagination-bullets-dynamic {
+			margin-left: auto;
+		}
+
+		// Bullets
+		&.#{$p}TypeBullets {
+			@include pag {
+				> #{$bullet} {
+					width: var(--bicb-pag-size, 12px);
+					height: var(--bicb-pag-size, 12px);
+					border-radius: 50%;
+				}
+
+				> #{$active} {
+					background: var(--bicb-pag-active, #146ef5);
+				}
+			}
+		}
+
+		// Pills
+		&.#{$p}TypePills {
+			@include pag {
+				> #{$bullet} {
+					position: relative;
+					overflow: hidden;
+					width: var(--bicb-pag-size, 12px);
+					height: var(--bicb-pag-size, 12px);
+					border-radius: 99px;
+				}
+
+				> #{$active} {
+					width: calc(var(--bicb-pag-size, 12px) * 3);
+					background: var(--bicb-pag-active, #146ef5);
+				}
+			}
+		}
+
+		&.#{$p}TypePills.#{$p}AutoplayProgress {
+			@include pag {
+				> #{$active} {
+					background: var(--bicb-pag-color, #146ef540);
+
+					// --bicb-progress (0 → 1) is written by onAutoplayTimeLeft on the pagination element
+					&::after {
+						content: '';
+						position: absolute;
+						inset: 0;
+						background: var(--bicb-pag-active, #146ef5);
+						border-radius: inherit;
+						transform: scaleX(var(--bicb-progress, 0));
+						transform-origin: left center;
+					}
+				}
+			}
+		}
+
+		// Numbers and tabs: plain text with an underline on the active one
+		&.#{$p}TypeNumbers,
+		&.#{$p}TypeTabs {
+			@include pag {
+				> #{$bullet} {
+					position: relative;
+					width: auto;
+					height: auto;
+					border-radius: 0;
+					background: transparent;
+					font-size: max(var(--bicb-pag-size, 12px), 14px);
+					line-height: 1.4;
+					color: var(--bicb-pag-color, #146ef540);
+
+					&::after {
+						content: '';
+						position: absolute;
+						left: 0;
+						right: 0;
+						bottom: 0;
+						height: 2px;
+						background: var(--bicb-pag-active, #146ef5);
+						transform: scaleX(0);
+						transform-origin: left center;
+						transition: transform .3s ease;
+					}
+
+					&:hover {
+						color: var(--bicb-pag-active, #146ef5);
+					}
+				}
+
+				> #{$active} {
+					color: var(--bicb-pag-active, #146ef5);
+
+					&::after {
+						transform: scaleX(1);
+					}
+				}
+			}
+
+			&.#{$p}AutoplayProgress {
+				@include pag {
+					> #{$active}::after {
+						transform: scaleX(var(--bicb-progress, 0));
+						transition: none;
+					}
+				}
+			}
+		}
+
+		&.#{$p}TypeNumbers {
+			@include pag {
+				gap: 12px;
+
+				> #{$bullet} {
+					padding: var(--bicb-pag-num-pad, 4px 2px);
+					font-variant-numeric: tabular-nums;
+					background: var(--bicb-pag-num-bg, transparent);
+					border-radius: var(--bicb-pag-num-radius, 0);
+				}
+
+				> #{$active} {
+					background: var(--bicb-pag-active-bg, var(--bicb-pag-num-bg, transparent));
+				}
+			}
+		}
+
+		// Tabs share the full width equally
+		&.#{$p}TypeTabs {
+			@include pag {
+				gap: 0;
+				align-items: stretch;
+
+				> #{$bullet} {
+					flex: 1 1 0;
+					min-width: 0;
+					padding: 10px 12px;
+					white-space: nowrap;
+					overflow: hidden;
+					text-overflow: ellipsis;
+					box-shadow: inset 0 -1px 0 var(--bicb-pag-color, #146ef540);
+				}
+			}
+
+			@if $with-nav {
+				&.#{$p}PosWithNavigation > .bicbSliderNav {
+					left: var(--bicb-pad-x, 0px);
+					right: var(--bicb-pad-x, 0px);
+					transform: none;
+
+					> .#{$el} {
+						flex: 1 1 auto;
+						align-self: stretch;
+					}
+				}
+			}
+		}
+
+		// Thumbs
+		&.#{$p}TypeThumbs {
+			@include pag {
+				> #{$bullet} {
+					position: relative;
+					overflow: hidden;
+					width: 64px;
+					height: auto;
+					aspect-ratio: 16 / 10;
+					border-radius: 6px;
+					opacity: .55;
+					outline: 2px solid transparent;
+					outline-offset: 2px;
+
+					img {
+						display: block;
+						width: 100%;
+						height: 100%;
+						object-fit: cover;
+						pointer-events: none;
+					}
+
+					span {
+						display: flex;
+						align-items: center;
+						justify-content: center;
+						height: 100%;
+						font-size: 12px;
+						color: #fff;
+					}
+
+					&:hover {
+						opacity: .85;
+					}
+
+					// The transparent outline above would otherwise swallow the shared focus ring
+					&:focus-visible {
+						outline-color: var(--bicb-pag-active, #146ef5);
+					}
+				}
+
+				> #{$active} {
+					opacity: 1;
+					outline-color: var(--bicb-pag-active, #146ef5);
+				}
+			}
+		}
+
+		// Fraction
+		&.#{$p}TypeFraction {
+			@include pag {
+				gap: 6px;
+				font-size: max(var(--bicb-pag-size, 12px), 14px);
+				line-height: 1.4;
+				color: var(--bicb-pag-active, #146ef5);
+				font-variant-numeric: tabular-nums;
+
+				.#{$el}Divider {
+					opacity: .5;
+				}
+			}
+		}
+
+		// Progressbar: the pagination element is the track, Swiper scales the fill
+		&.#{$p}TypeProgressbar {
+			@include pag {
+				display: block;
+				height: 3px;
+				padding: 0;
+				overflow: hidden;
+				border-radius: 3px;
+				background: var(--bicb-pag-color, #146ef540);
+
+				> .swiper-pagination-progressbar-fill {
+					position: absolute;
+					inset: 0;
+					width: 100%;
+					height: 100%;
+					background: var(--bicb-pag-active, #146ef5);
+					transform: scale(0);
+					transform-origin: left top;
+				}
+			}
+
+			&.#{$p}PosBottomInside > .#{$el} {
+				bottom: var(--bicb-pad-bottom, 0px);
+				padding: 0;
+			}
+
+			&.#{$p}PosBottomOutside > .#{$el} {
+				height: 3px;
+				bottom: calc((var(--bicb-pad-bottom, 0px) - 3px) / 2);
+			}
+
+			&.#{$p}PosTopOutside > .#{$el} {
+				height: 3px;
+				top: calc((var(--bicb-pad-top, 0px) - 3px) / 2);
+			}
+
+			@if $with-nav {
+				&.#{$p}PosWithNavigation > .bicbSliderNav > .#{$el} {
+					flex: 0 0 var(--bicb-pag-bar-width, 120px);
+					width: var(--bicb-pag-bar-width, 120px);
+				}
+			}
+
+			// Swiper writes the fill transform inline per slide; the autoplay timer has to override it
+			&.#{$p}AutoplayProgress {
+				@include pag {
+					> .swiper-pagination-progressbar-fill {
+						transform: scaleX(var(--bicb-progress, 0)) !important;
+						transition-duration: 0s !important;
+					}
+				}
+			}
+		}
+	}
+
+	// ---- Options added later; each one is opt-in, so without its class or variable nothing above changes ----
+	.bicbSlider.#{$has} {
+		// Left/right-center: a column that spans the track height, inside the track or in its own side band
+		&.#{$p}PosLeftCenter,
+		&.#{$p}PosRightCenter {
+			> .#{$el} {
+				top: var(--bicb-pad-top, 0px);
+				bottom: var(--bicb-pad-bottom, 0px);
+				width: auto;
+				height: auto;
+				transform: none;
+				justify-content: center;
+			}
+		}
+
+		&.#{$p}PosLeftCenter > .#{$el} {
+			left: calc(var(--bicb-pad-x, 0px) + var(--bicb-band-left, 0px) + 10px);
+			right: auto;
+		}
+
+		&.#{$p}PosRightCenter > .#{$el} {
+			left: auto;
+			right: calc(var(--bicb-pad-x, 0px) + var(--bicb-band-right, 0px) + 10px);
+		}
+
+		&.#{$p}Outside.#{$p}PosLeftCenter > .#{$el} {
+			left: 0;
+			width: var(--bicb-band-left, 0px);
+		}
+
+		&.#{$p}Outside.#{$p}PosRightCenter > .#{$el} {
+			right: 0;
+			width: var(--bicb-band-right, 0px);
+		}
+
+		// A progress bar there is a 3px rail the height of the track (it has no content to give it a width); the fill grows downwards
+		&.#{$p}TypeProgressbar.#{$p}PosLeftCenter,
+		&.#{$p}TypeProgressbar.#{$p}PosRightCenter {
+			> .#{$el} {
+				width: 3px;
+			}
+		}
+
+		// Vertical: the same items stacked; align picks the column's horizontal spot
+		&.#{$p}DirVertical {
+			@include pag {
+				flex-direction: column;
+			}
+
+			&.#{$p}AlignLeft > .#{$el} {
+				align-items: flex-start;
+			}
+
+			&.#{$p}AlignRight > .#{$el} {
+				align-items: flex-end;
+			}
+
+			&.#{$p}TypePills {
+				@include pag {
+					> #{$active} {
+						width: var(--bicb-pag-size, 12px);
+						height: calc(var(--bicb-pag-size, 12px) * 3);
+					}
+				}
+
+				&.#{$p}AutoplayProgress {
+					@include pag {
+						> #{$active}::after {
+							transform: scaleY(var(--bicb-progress, 0));
+							transform-origin: center top;
+						}
+					}
+				}
+			}
+
+			&.#{$p}TypeTabs {
+				@include pag {
+					align-items: stretch;
+
+					> #{$bullet} {
+						flex: 0 0 auto;
+						max-width: 240px;
+						text-align: start;
+						box-shadow: inset 2px 0 0 var(--bicb-pag-color, #146ef540);
+
+						&::after {
+							top: 0;
+							right: auto;
+							width: 2px;
+							height: auto;
+							transform: scaleY(0);
+							transform-origin: center top;
+						}
+					}
+
+					> #{$active}::after {
+						transform: scaleY(1);
+					}
+				}
+
+				&.#{$p}AutoplayProgress {
+					@include pag {
+						> #{$active}::after {
+							transform: scaleY(var(--bicb-progress, 0));
+						}
+					}
+				}
+			}
+
+			&.#{$p}TypeThumbs,
+			&.#{$p}TypeNumbers {
+				@include pag {
+					gap: var(--bicb-thumb-gap, 8px);
+				}
+			}
+		}
+
+		// A strip that can outgrow the track scrolls (the hook keeps the active item in view); padding leaves room for the focus ring and scale
+		&.#{$p}Scroll {
+			@include pag {
+				overflow: auto;
+				padding: 6px;
+				scrollbar-width: none;
+
+				&::-webkit-scrollbar {
+					display: none;
+				}
+			}
+
+			&.#{$p}AlignCenter > .#{$el},
+			&.#{$p}PosLeftCenter > .#{$el},
+			&.#{$p}PosRightCenter > .#{$el} {
+				justify-content: safe center;
+			}
+
+			// `safe` keeps the first items reachable when a right-aligned strip overflows
+			&.#{$p}AlignRight > .#{$el} {
+				justify-content: safe flex-end;
+			}
+		}
+
+		// The hook adds .isOverflow while a horizontal thumbs/tabs/numbers strip is wider than its box: it scrolls from the
+		// first item (the hook keeps the active one in view), and steps clear of an arrow row on the same outside edge
+		@include pag {
+			&.isOverflow {
+				justify-content: flex-start;
+				overflow-x: auto;
+				overflow-y: hidden;
+				overscroll-behavior-x: contain;
+				scrollbar-width: none;
+
+				&::-webkit-scrollbar {
+					display: none;
+				}
+			}
+		}
+
+		&.#{$p}PosBottomOutside,
+		&.#{$p}PosTopOutside {
+			> .#{$el}.isOverflow {
+				margin-left: var(--bicb-pag-room-left, 0px);
+				margin-right: var(--bicb-pag-room-right, 0px);
+			}
+		}
+
+		// Room for the focus ring and the active outline/scale inside the scroller
+		&.#{$p}TypeThumbs,
+		&.#{$p}TypeNumbers {
+			@include pag {
+				&.isOverflow {
+					padding: 6px;
+				}
+			}
+		}
+
+		// A thumbs strip with a scaled-up active card (--bicb-thumb-pad, set only with an active scale) keeps room for it
+		&.#{$p}TypeThumbs.#{$p}Scroll {
+			@include pag {
+				padding: var(--bicb-thumb-pad, 6px);
+			}
+		}
+
+		&.#{$p}TypeThumbs {
+			@include pag {
+				&.isOverflow {
+					padding: var(--bicb-thumb-pad, 6px);
+				}
+			}
+		}
+
+		&.#{$p}TypeTabs {
+			@include pag {
+				&.isOverflow > #{$bullet}:focus-visible {
+					outline-offset: -2px;
+				}
+			}
+		}
+
+		// Horizontal tabs keep equal widths while the labels fit; once they don't, each tab keeps its label (up to 20em) and the row scrolls
+		&.#{$p}TypeTabs:not(.#{$p}DirVertical) {
+			@include pag {
+				> #{$bullet} {
+					min-width: max-content;
+				}
+
+				.bicbSliderPaginationTabLabel,
+				.bicbSliderPaginationTabSub {
+					max-width: 20em;
+				}
+
+				// The plain tab's label (the other styles wrap theirs in tabLabel/tabText)
+				.bicbSliderPaginationTabName {
+					display: inline-block;
+					max-width: 20em;
+					overflow: hidden;
+					text-overflow: ellipsis;
+					vertical-align: top;
+				}
+			}
+		}
+
+		// Thumbs: card size, corners, gap and dimming come from --bicb-thumb-* (defaults = the original 64px 16:10 strip)
+		&.#{$p}TypeThumbs {
+			@include pag {
+				gap: var(--bicb-thumb-gap, 8px);
+
+				> #{$bullet} {
+					width: var(--bicb-thumb-w, 64px);
+					height: var(--bicb-thumb-h, auto);
+					border-radius: var(--bicb-thumb-radius, 6px);
+					opacity: var(--bicb-thumb-opacity, .55);
+				}
+
+				> #{$active} {
+					opacity: var(--bicb-thumb-active-opacity, 1);
+				}
+			}
+		}
+
+		// Tabs: optional active fill, numbered prefix and a caption line under the title
+		&.#{$p}TypeTabs {
+			@include pag {
+				> #{$active} {
+					background: var(--bicb-pag-active-bg, transparent);
+				}
+
+				.bicbSliderPaginationTabNum {
+					margin-inline-end: 8px;
+					font-size: .85em;
+					font-variant-numeric: tabular-nums;
+					opacity: .7;
+				}
+
+				.bicbSliderPaginationTabText {
+					display: inline-flex;
+					flex-direction: column;
+					gap: 2px;
+					max-width: 100%;
+					vertical-align: top;
+					text-align: inherit;
+				}
+
+				.bicbSliderPaginationTabLabel,
+				.bicbSliderPaginationTabSub {
+					overflow: hidden;
+					text-overflow: ellipsis;
+				}
+
+				.bicbSliderPaginationTabSub {
+					font-size: .8em;
+					opacity: .7;
+				}
+			}
+		}
+
+		// Pill and outline: compact boxed tabs; the underline only shows as the autoplay progress
+		&.#{$p}TabsPill,
+		&.#{$p}TabsOutline {
+			@include pag {
+				gap: 8px;
+
+				> #{$bullet} {
+					flex: 0 1 auto;
+					padding: 8px 18px;
+
+					&::after {
+						left: 14px;
+						right: 14px;
+						bottom: 4px;
+						border-radius: 2px;
+						opacity: 0;
+					}
+				}
+			}
+
+			&.#{$p}AutoplayProgress {
+				@include pag {
+					> #{$active}::after {
+						opacity: 1;
+					}
+				}
+			}
+		}
+
+		&.#{$p}TabsPill {
+			@include pag {
+				// Compact pills, centred in the strip instead of stretched to its height
+				align-items: center;
+
+				> #{$bullet} {
+					border-radius: 99px;
+					box-shadow: none;
+				}
+
+				> #{$active} {
+					background: var(--bicb-pag-active-bg, color-mix(in srgb, var(--bicb-pag-active, #146ef5) 14%, transparent));
+				}
+			}
+		}
+
+		&.#{$p}TabsOutline {
+			@include pag {
+				> #{$bullet} {
+					border-radius: 6px;
+					box-shadow: inset 0 0 0 1px var(--bicb-pag-color, #146ef540);
+				}
+
+				> #{$active} {
+					box-shadow: inset 0 0 0 1px var(--bicb-pag-active, #146ef5);
+				}
+			}
+		}
+
+		// Numbered: a compact row with "01" before each label and the line above
+		&.#{$p}TabsNumbered {
+			@include pag {
+				gap: 24px;
+
+				> #{$bullet} {
+					flex: 0 1 auto;
+					padding: 12px 0 4px;
+					box-shadow: inset 0 1px 0 var(--bicb-pag-color, #146ef540);
+
+					&::after {
+						top: 0;
+						bottom: auto;
+					}
+				}
+			}
+		}
+
+		&.#{$p}DirVertical.#{$p}TabsNumbered {
+			@include pag {
+				gap: 8px;
+
+				> #{$bullet} {
+					padding: 6px 0 6px 14px;
+					box-shadow: inset 2px 0 0 var(--bicb-pag-color, #146ef540);
+				}
+			}
+		}
+
+		// Fraction: a box around the numbers when it carries the autoplay line or the roll
+		&.#{$p}TypeFraction {
+			@include pag {
+				.bicbSliderPaginationFraction {
+					position: relative;
+					display: inline-flex;
+					align-items: center;
+					gap: 6px;
+				}
+			}
+
+			&.#{$p}AutoplayProgress {
+				@include pag {
+					.bicbSliderPaginationFraction {
+						padding-bottom: 6px;
+
+						&::before,
+						&::after {
+							content: '';
+							position: absolute;
+							left: 0;
+							right: 0;
+							bottom: 0;
+							height: 2px;
+							border-radius: 2px;
+						}
+
+						&::before {
+							background: var(--bicb-pag-color, #146ef540);
+						}
+
+						&::after {
+							background: var(--bicb-pag-active, #146ef5);
+							transform: scaleX(var(--bicb-progress, 0));
+							transform-origin: left center;
+						}
+					}
+				}
+			}
+		}
+	}
+}
+
+@include pagination-styles('pag', 'hasPag', 'bicbSliderPagination', true);
+@include pagination-styles('pag2', 'hasPag2', 'bicbSliderPagination2', false);
+
+// Counter roll: Swiper writes the hidden number, the visible copy slides one line up (or down) when it changes
+.bicbSlider {
+	.bicbSliderPaginationSrc {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
+	}
+
+	.bicbSliderPaginationCurrent {
+		display: inline-block;
+		height: 1.4em;
+		overflow: hidden;
+		line-height: 1.4;
+		vertical-align: top;
+	}
+
+	.bicbSliderPaginationRoll {
+		display: flex;
+		flex-direction: column;
+		animation: bicbPagRollUp .5s cubic-bezier(.2, .7, .2, 1) both;
+
+		> span {
+			display: block;
+			height: 1.4em;
+		}
+
+		&.isDown {
+			animation-name: bicbPagRollDown;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.bicbSliderPaginationRoll {
+			animation: none;
+			transform: translateY(-50%);
+
+			&.isDown {
+				transform: none;
+			}
+		}
+	}
+}
+
+@keyframes bicbPagRollUp {
+	from {
+		transform: translateY(0);
+	}
+
+	to {
+		transform: translateY(-50%);
+	}
+}
+
+@keyframes bicbPagRollDown {
+	from {
+		transform: translateY(-50%);
+	}
+
+	to {
+		transform: translateY(0);
+	}
+}
+
+// The pagination row spans the wrapper and can share a row with the arrows, so only its items may take the pointer; arrows stay on top
+.bicbSlider {
+	.bicbSliderPagination,
+	.bicbSliderPagination2 {
+		pointer-events: none;
+
+		> * {
+			pointer-events: auto;
+		}
+	}
+
+	.bicbSliderNav {
+		z-index: 3;
+
+		.bicbSliderPagination {
+			pointer-events: auto;
+		}
+	}
+}
+
+// Reduced motion: arrows and pagination items change state at once (no width/colour/scale tweens)
+@media (prefers-reduced-motion: reduce) {
+	.bicbSlider {
+		> .bicbSliderNav > .bicbSliderNavPrev,
+		> .bicbSliderNav > .bicbSliderNavNext,
+		.bicbSliderPagination > .swiper-pagination-bullet,
+		.bicbSliderPagination2 > .swiper-pagination-bullet,
+		.swiper-pagination-progressbar-fill {
+			transition: none !important;
+		}
+	}
+}

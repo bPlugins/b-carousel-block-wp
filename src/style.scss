@@ -1,0 +1,102 @@
+$primaryColor: #146ef5;
+
+.wp-block-bicb-carousel {
+	display: flex;
+
+	* {
+		box-sizing: border-box;
+	}
+
+	// The Default layout wrapper is now the flex item; let it shrink with the block
+	> .bicbSlider {
+		min-width: 0;
+		max-width: 100%;
+	}
+
+	.bicbCarousel {
+		.carouselItem {
+			height: 100%;
+			position: relative;
+
+			.image {
+				width: 100%;
+				height: 100%;
+				display: inline-flex;
+				margin: 0;
+
+				img {
+					width: 100%;
+					max-width: 100%;
+					height: 100%;
+					object-fit: cover;
+				}
+			}
+
+			.caption {
+				display: flex;
+
+				a {
+					text-decoration: none;
+				}
+
+				&.onImage {
+					width: 100%;
+					height: 100%;
+					position: absolute;
+					top: 0;
+					left: 0;
+					padding: 15px;
+				}
+
+				p {
+					margin: 0;
+				}
+			}
+		}
+
+		&.default {
+			// Block, not inline-block: an inline box sits on the text baseline and leaves a ~7px descender gap under the track
+			display: block;
+			position: relative;
+			overflow: hidden;
+			width: 100%;
+			max-width: 100%;
+
+			.swiper-slide {
+				height: inherit;
+			}
+
+			.carouselItem {
+				width: 100%;
+				display: inline-flex;
+
+				.image {
+					justify-content: center;
+				}
+			}
+		}
+	}
+}
+// Custom Blocks source
+.wp-block-bicb-carousel .bicbCarousel .carouselItem.content {
+	width: 100%;
+	height: 100%;
+	display: flex;
+	flex-direction: column;
+	justify-content: flex-start;
+	overflow: hidden;
+
+	> * {
+		max-width: 100%;
+	}
+
+	&.empty {
+		min-height: 120px;
+		align-items: center;
+		color: #485781;
+		text-align: center;
+		padding: 16px;
+		border: 1px dashed #cbd5e1;
+		border-radius: 8px;
+	}
+}

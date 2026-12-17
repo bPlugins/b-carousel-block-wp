@@ -1,0 +1,584 @@
+name: Checks
+
+# Reusable workflow — the quality gates for a SHIPPING tree (the `testing`
+# branch or a release tag). It never builds: the tree it receives is exactly
+# what ships, so what it tests is what users get. `tests/` rides along on the
+# testing branch and is stripped from the release zip.
+#
+# Called by testing.yml (the testing branch), release.yml (tags) and ci.yml (every other push and
+# pull request, after .github/actions/ship-tree reduces the checkout to what the zip ships, with
+# the committed build/). Never triggers on its own.
+#
+# Gates (all blocking; the two phpcs steps only report when the caller passes phpcs_blocking: false):
+#   lint          php -l on every PHP file, on every PHP version from readme.txt "Requires PHP" to 8.5
+#   lint          phpcs.xml.dist: WordPress coding standards + PHPCompatibilityWP (from Requires PHP)
+#   lint          escaping + i18n in EVERY shipped PHP file (vendor/ too), phpcs:ignore not honoured
+#   lint          Version: header = APB_VERSION define = readme Stable tag
+#   plugin-check  WordPress.org's official Plugin Check, strict: experimental checks, low-severity
+#                 errors and warnings included, and any warning fails (free builds)
+#   wpcli         WP-CLI smoke: install WP, activate, fire hooks, render the posts block,
+#                 replay its signed REST request (and a tampered one), deactivate/re-activate;
+#                 fail on ANY PHP error in debug.log
+#   phpunit       tests/php on the WordPress test suite (wp-env), PHP 7.4 and 8.3
+#   guidelines    The WordPress.org compliance checklist, as far as a script can check it
+#                 (.github/compliance/guidelines.py; item-by-item map in .github/compliance/COVERAGE.md):
+#                 no licence checks or Pro-only code in a free build (5), every outside host
+#                 described under "External services" in readme.txt (6, 7, 9), no broken readme links (12),
+#                 header and readme agree (1, 12, 15), forbidden PHP, guards, remote/timestamped
+#                 enqueues, updaters (8, 11), zip contents, bundled core/non-GPL libraries, blocks (1, 4, 13)
+#   coexistence   free + Pro side by side, in both load orders: free stays idle, nothing fatal
+#
+# wp-env runs on PHP 7.4 again: .github/actions/wp-env rebuilds the Debian 11
+# based wordpress:php7.4 image against archive.debian.org before starting.
+
+on:
+  workflow_call:
+    inputs:
+      slug:
+        description: Plugin folder name (= WordPress.org slug)
+        required: true
+        type: string
+      main_file:
+        description: Main plugin file inside the folder
+        required: false
+        default: plugin.php
+        type: string
+      ref:
+        description: Git ref to test; empty = the commit that triggered the caller (scheduled runs pass `testing`)
+        required: false
+        default: ''
+        type: string
+      debug_ignore:
+        description: Extended regex; debug.log lines matching it are NOT counted as failures
+        required: false
+        default: '^$'
+        type: string
+      plugin_check_blocking:
+        description: Fail the run on Plugin Check errors
+        required: false
+        default: true
+        type: boolean
+      phpcs_blocking:
+        description: Fail the run on phpcs errors (coding standards and the all-files escaping sniff). false = report them as annotations only
+        required: false
+        default: true
+        type: boolean
+      free_build:
+        description: The tree is the free (WordPress.org) build, so it must hold no Pro or licence code
+        required: false
+        default: true
+        type: boolean
+      guidelines_ignore:
+        description: Extended regex of paths the guideline checks leave out (third-party SDKs)
+        required: false
+        default: '^$'
+        type: string
+      free_repo:
+        description: Pro builds only. Public repository of the free plugin; its `testing` branch is installed beside Pro
+        required: false
+        default: ''
+        type: string
+      sniff_ignore:
+        description: phpcs --ignore patterns for the all-files escaping sniff (third-party SDKs with their own review)
+        required: false
+        default: '*/vendor/freemius/*'
+        type: string
+
+permissions:
+  contents: read   # cs2pr annotations only need the job log; no checks: write needed
+
+jobs:
+  # ---------------------------------------------------------------------------
+  # Every PHP version from readme.txt "Requires PHP" up to the newest one listed here.
+  php-versions:
+    name: PHP versions from readme.txt
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      min: ${{ steps.read.outputs.min }}
+      matrix: ${{ steps.read.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+          path: ${{ inputs.slug }}
+          persist-credentials: false
+          sparse-checkout: readme.txt
+          sparse-checkout-cone-mode: false
+
+      - id: read
+        working-directory: ${{ inputs.slug }}
+        run: |
+          min=$(grep -m1 -iE '^Requires PHP:' readme.txt | sed -E 's/.*:[[:space:]]*([0-9]+\.[0-9]+).*/\1/')
+          [ -n "$min" ] || { echo "::error file=readme.txt::'Requires PHP' not found"; exit 1; }
+          all="7.4 8.0 8.1 8.2 8.3 8.4 8.5"
+          matrix=$(for v in $all; do printf '%s\n%s\n' "$min" "$v" | sort -V -C && echo "$v"; done | jq -Rnc '[inputs]')
+          echo "min=$min" >> "$GITHUB_OUTPUT"
+          echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
+          echo "Requires PHP $min -> $matrix"
+
+  # ---------------------------------------------------------------------------
+  lint:
+    name: PHP lint + coding standards (PHP ${{ matrix.php }})
+    needs: php-versions
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ${{ fromJSON(needs.php-versions.outputs.matrix) }}
+    env:
+      MIN_PHP: ${{ needs.php-versions.outputs.min }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+          path: ${{ inputs.slug }}
+          persist-credentials: false
+
+      - name: Reduce to the shipping tree
+        uses: ./b-carousel-block/.github/actions/ship-tree   # literal: `uses` can't take an expression; = ./<slug>/...
+        with:
+          slug: ${{ inputs.slug }}
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          coverage: none
+          tools: composer:v2, cs2pr
+
+      - name: Version header = _VERSION define = readme Stable tag
+        if: matrix.php == needs.php-versions.outputs.min
+        working-directory: ${{ inputs.slug }}
+        run: |
+          HEADER=$(grep -m1 -iE '^\s*\*?\s*Version:' "${{ inputs.main_file }}" | sed -E 's/.*Version:\s*//' | tr -d '\r ')
+          STABLE=$(grep -m1 -iE '^\s*Stable tag:' readme.txt | sed -E 's/.*Stable tag:\s*//' | tr -d '\r ')
+          # the *_VERSION define cache-busts the assets; a stale one ships old CSS/JS
+          CONST=$(grep -m1 -E "define\( *'[A-Z_]+_VERSION'" "${{ inputs.main_file }}" | grep -oE "'[0-9]+\.[0-9]+\.[0-9]+'" | tr -d "'")
+          echo "Version: $HEADER · Stable tag: $STABLE · _VERSION define: ${CONST:-none}"
+          [ -n "$HEADER" ] && [ "$HEADER" = "$STABLE" ] || { echo "::error::${{ inputs.main_file }} Version ($HEADER) and readme.txt Stable tag ($STABLE) differ"; exit 1; }
+          [ -z "$CONST" ] || [ "$CONST" = "$HEADER" ] || { echo "::error::${{ inputs.main_file }} _VERSION define ($CONST) differs from the Version header ($HEADER)"; exit 1; }
+          echo "version=$HEADER" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: php -l every PHP file
+        working-directory: ${{ inputs.slug }}
+        run: |
+          set -o pipefail
+          find . -type f -name '*.php' -not -path '*/node_modules/*' -not -path './tests/php/vendor/*' -print0 \
+            | xargs -0 -n1 -P4 php -l 2>&1 | { grep -v '^No syntax errors' || true; } | tee lint.txt
+          if grep -q 'error' lint.txt; then echo "::error::PHP syntax errors on ${{ matrix.php }} (see above)"; exit 1; fi
+          echo "php -l clean on PHP ${{ matrix.php }}"
+
+      - name: Install PHPCS standards
+        if: matrix.php == needs.php-versions.outputs.min
+        run: |
+          composer global config --no-interaction allow-plugins.dealerdirect/phpcodesniffer-composer-installer true
+          composer global require --no-interaction --no-progress \
+            wp-coding-standards/wpcs:^3 \
+            phpcompatibility/phpcompatibility-wp:^2 \
+            dealerdirect/phpcodesniffer-composer-installer:^1
+          echo "$(composer global config bin-dir --absolute --quiet)" >> "$GITHUB_PATH"
+
+      # phpcs.xml.dist = WordPress standard minus the house style, plus PHPCompatibilityWP from readme.txt's Requires PHP.
+      # ignore_warnings_on_exit: phpcs exits 1 on warnings alone, which pipefail would turn into a failure.
+      - name: Coding standards + PHP ${{ needs.php-versions.outputs.min }} compatibility (phpcs.xml.dist)
+        if: matrix.php == needs.php-versions.outputs.min
+        continue-on-error: ${{ !inputs.phpcs_blocking }}   # report only: the errors still show as annotations
+        working-directory: ${{ inputs.slug }}
+        run: |
+          set -o pipefail
+          phpcs -q --runtime-set ignore_warnings_on_exit 1 --runtime-set testVersion "$MIN_PHP-" --report=checkstyle | cs2pr --graceful-warnings
+          echo "phpcs clean"
+
+      # Plugin Check and phpcs.xml.dist skip vendor/ and honour phpcs:ignore; WordPress.org reviewers read every
+      # file. So: every shipped PHP file escapes its output and translates with the plugin's text domain, with no
+      # annotation able to hide an echo. Third-party SDKs with their own review (sniff_ignore) are left out.
+      - name: Escaping + translation calls in every shipped PHP file (no phpcs:ignore)
+        if: ${{ matrix.php == needs.php-versions.outputs.min && !cancelled() }}
+        continue-on-error: ${{ !inputs.phpcs_blocking }}
+        working-directory: ${{ inputs.slug }}
+        env:
+          SNIFF_IGNORE: ${{ inputs.sniff_ignore }}
+        run: |
+          set -o pipefail
+          phpcs -q --ignore-annotations --standard=.github/compliance/escaping.xml \
+            --runtime-set text_domain "${{ inputs.slug }}" \
+            --ignore="*/node_modules/*,*/tests/*,*/.github/*,$SNIFF_IGNORE" \
+            --report=checkstyle . | cs2pr
+          echo "Every shipped PHP file escapes its output"
+
+  # ---------------------------------------------------------------------------
+  plugin-check:
+    name: WordPress Plugin Check
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+          path: ${{ inputs.slug }}
+          persist-credentials: false
+
+      - name: Reduce to the shipping tree
+        uses: ./b-carousel-block/.github/actions/ship-tree   # literal: `uses` can't take an expression; = ./<slug>/...
+        with:
+          slug: ${{ inputs.slug }}
+
+      - name: Run Plugin Check
+        uses: WordPress/plugin-check-action@v1
+        continue-on-error: ${{ !inputs.plugin_check_blocking }}
+        with:
+          build-dir: ./${{ inputs.slug }}
+          slug: ${{ inputs.slug }}
+          # Every check at every severity, and a warning fails too (3D Viewer's setting): what a reviewer reads
+          include-experimental: true
+          include-low-severity-errors: true
+          include-low-severity-warnings: true
+          strict: true
+          exclude-directories: node_modules,tests,.github   # CI-only; not in the zip
+          exclude-files: phpcs.xml.dist   # CI-only; release.yml strips it from the zip
+
+  # ---------------------------------------------------------------------------
+  wpcli:
+    name: WP-CLI smoke test (PHP ${{ matrix.php }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['7.4', '8.3']
+    env:
+      SLUG: ${{ inputs.slug }}
+      WP_ENV: npx -y @wordpress/env@10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+          path: ${{ inputs.slug }}
+          persist-credentials: false
+
+      - name: Reduce to the shipping tree
+        uses: ./b-carousel-block/.github/actions/ship-tree   # literal: `uses` can't take an expression; = ./<slug>/...
+        with:
+          slug: ${{ inputs.slug }}
+
+      - name: Start WordPress (wp-env, PHP ${{ matrix.php }})
+        uses: ./b-carousel-block/.github/actions/wp-env   # literal: `uses` can't take an expression; = ./<slug>/...
+        with:
+          php: ${{ matrix.php }}
+          slug: ${{ inputs.slug }}
+
+      - name: Activate the plugin
+        run: |
+          wp() { $WP_ENV run cli wp "$@"; }
+          wp core version
+          wp plugin deactivate "$SLUG" || true
+          wp plugin activate "$SLUG"
+          wp plugin get "$SLUG" --fields=name,version,status
+
+      # plugin-specific smoke steps (Carousel Block): register bicb/carousel, render it on the front end
+      # with default attributes and with one image slide, ask for it over REST
+      - name: Exercise the site with the plugin active
+        run: |
+          wp() { $WP_ENV run cli wp "$@"; }
+          wp eval 'do_action( "admin_init" ); echo "admin_init ok\n";'
+          wp eval 'do_action( "rest_api_init" ); echo "rest_api_init ok\n";'
+          wp eval 'echo count( WP_Block_Type_Registry::get_instance()->get_all_registered() ), " block types registered\n";'
+          wp eval '$t = WP_Block_Type_Registry::get_instance()->get_registered( "bicb/carousel" ); echo $t ? "bicb/carousel registered\n" : "bicb/carousel missing\n"; exit( $t ? 0 : 1 );'
+          # Posts with the block, so render.php runs on the front end: default attributes, then one image slide with a link
+          DEFAULT_ID=$(wp post create --post_type=post --post_status=publish --post_title='CI smoke post (defaults)' \
+            --post_content='<!-- wp:bicb/carousel /-->' \
+            --porcelain | grep -oE '^[0-9]+$' | tail -n1)
+          SLIDE_ID=$(wp post create --post_type=post --post_status=publish --post_title='CI smoke post (one slide)' \
+            --post_content='<!-- wp:bicb/carousel {"layout":"default","carousels":[{"image":{"url":"https://example.com/a.jpg"},"action":"link","link":"https://example.com/"}]} /-->' \
+            --porcelain | grep -oE '^[0-9]+$' | tail -n1)
+          echo "smoke post ids: $DEFAULT_ID (defaults), $SLIDE_ID (one slide)"
+          curl -sfS -o /dev/null -w "front page: %{http_code}\n" http://localhost:8888/
+          for id in "$DEFAULT_ID" "$SLIDE_ID"; do
+            curl -sfSL "http://localhost:8888/?p=$id" > post.html
+            grep -q 'wp-block-bicb-carousel' post.html && grep -q "id='bicbCarousel-" post.html && grep -q 'data-attributes=' post.html \
+              && echo "bicb/carousel rendered on post $id" \
+              || { echo "::error::bicb/carousel did not render its wrapper on smoke post $id"; exit 1; }
+          done
+          grep -q 'example.com' post.html || { echo "::error::the slide did not reach the block's data-attributes"; exit 1; }
+          curl -sfS -o /dev/null -w "REST index: %{http_code}\n" "http://localhost:8888/?rest_route=/"
+          # block-types needs edit_posts (anonymous requests get 401), so ask as the wp-env admin
+          wp eval --user=admin '$r = rest_do_request( new WP_REST_Request( "GET", "/wp/v2/block-types/bicb/carousel" ) ); echo "block type REST: ", $r->get_status(), "\n"; exit( $r->is_error() ? 1 : 0 );'
+
+      - name: Deactivate + re-activate (hooks must be idempotent)
+        run: |
+          wp() { $WP_ENV run cli wp "$@"; }
+          wp plugin deactivate "$SLUG"
+          wp plugin activate "$SLUG"
+
+      # plugin-specific smoke steps (Carousel Block): the options move, and what uninstalling keeps
+      # Pro 1.2.x kept the uninstall choice in bicb_options; it moves into bicbOptions once and the old option is deleted.
+      - name: Options move from bicb_options into bicbOptions
+        run: |
+          wp() { $WP_ENV run cli wp "$@"; }
+          # One eval, after WordPress loaded: loading the plugin already creates bicbOptions when it is missing.
+          wp eval 'delete_option( "bicbOptions" ); update_option( "bicb_options", [ "delete_data_on_uninstall" => true ] ); update_option( "bicb_template_consent", 1 );'
+          OUT=$(wp eval '$o = \BICB\Options::getOptions(); echo ( $o["deleteDataOnUninstall"] && $o["templateConsent"] && ! $o["googleFonts"] ) ? "ok" : "wrong";')
+          echo "$OUT" | grep -q ok || { echo "::error::bicb_options did not move into bicbOptions: $OUT"; exit 1; }
+          for o in bicb_options bicb_template_consent; do
+            if wp option get "$o" >/dev/null 2>&1; then echo "::error::$o survived the move"; exit 1; fi
+          done
+          wp option get bicbOptions --format=json
+
+      # Free build only. With "delete data" on, uninstalling the free plugin removes its options but keeps the
+      # carousel posts: the 'bicb' post type belongs to Carousel Block Pro. (Pro cleans up through Freemius'
+      # after_uninstall, not uninstall.php; tests/php covers that.)
+      - name: Uninstall keeps Pro's carousel posts
+        if: inputs.free_build
+        run: |
+          wp() { $WP_ENV run cli wp "$@"; }
+          wp eval 'update_option( "bicbOptions", [ "deleteDataOnUninstall" => true ] );'
+          CAROUSEL_ID=$(wp post create --post_type=bicb --post_status=publish --post_title='Pro carousel' --porcelain | grep -oE '^[0-9]+$' | tail -n1)
+          wp plugin deactivate "$SLUG"
+          wp plugin uninstall "$SLUG" --skip-delete
+          if wp option get bicbOptions >/dev/null 2>&1; then echo "::error::bicbOptions survived the uninstall"; exit 1; fi
+          [ "$(wp post get "$CAROUSEL_ID" --field=post_type)" = "bicb" ] || { echo "::error::uninstalling the free plugin deleted a 'bicb' post"; exit 1; }
+          echo "options removed, carousel post $CAROUSEL_ID kept"
+          wp plugin activate "$SLUG"
+
+      - name: Fail on PHP errors in debug.log
+        env:
+          IGNORE: ${{ inputs.debug_ignore }}
+        run: |
+          $WP_ENV run cli --env-cwd=wp-content cat debug.log > wp-debug.log 2>/dev/null || true
+          if [ -s wp-debug.log ]; then echo "::group::wp-content/debug.log"; cat wp-debug.log; echo "::endgroup::"; else echo "debug.log is empty"; fi
+          BAD=$(grep -iE "PHP (Fatal|Parse|Warning|Notice|Deprecated)" wp-debug.log | grep "plugins/$SLUG/" | grep -vE "$IGNORE" || true)
+          if [ -n "$BAD" ]; then
+            echo "$BAD"
+            echo "::error::The plugin wrote PHP errors/warnings/notices to debug.log on PHP ${{ matrix.php }}"
+            exit 1
+          fi
+          echo "No PHP errors from plugins/$SLUG/ on PHP ${{ matrix.php }}"
+
+      - name: Container logs
+        if: failure()
+        run: $WP_ENV logs all --watch=false || true
+
+      - name: Upload debug log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-debug-log-php${{ matrix.php }}
+          path: wp-debug.log
+          if-no-files-found: ignore
+          retention-days: 7
+
+  # ---------------------------------------------------------------------------
+  # Free and Pro side by side, in both load orders (3D Viewer's coexistence test): see tests/ci/coexist.sh.
+  coexistence:
+    name: Free + Pro side by side
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      SLUG: ${{ inputs.slug }}
+      MAIN_FILE: ${{ inputs.main_file }}
+      FREE_BUILD: ${{ inputs.free_build }}
+      WP_ENV: npx -y @wordpress/env@10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+          path: ${{ inputs.slug }}
+          persist-credentials: false
+
+      - name: Reduce to the shipping tree
+        uses: ./b-carousel-block/.github/actions/ship-tree   # literal: `uses` can't take an expression; = ./<slug>/...
+        with:
+          slug: ${{ inputs.slug }}
+
+      # Free: a stub stands in for Pro (a private repo). Pro: the free plugin's latest tested build.
+      - name: Put the other plugin beside this one
+        env:
+          FREE_REPO: ${{ inputs.free_repo }}
+        run: |
+          mkdir -p other
+          if [ "$FREE_BUILD" = true ]; then
+            mkdir -p "other/$SLUG-pro" && cp "$SLUG/tests/ci/pro-stub/plugin.php" "other/$SLUG-pro/$MAIN_FILE"
+            echo "OTHER=$SLUG-pro" >> "$GITHUB_ENV"; echo "SELF=$SLUG" >> "$GITHUB_ENV"
+          else
+            [ -n "$FREE_REPO" ] || { echo "::error::Pro builds need the free_repo input"; exit 1; }
+            # Its `testing` branch (the last tested build); `main` until the free plugin has shipped through testing once
+            BRANCH=testing
+            git ls-remote --exit-code --heads "https://github.com/$FREE_REPO.git" testing >/dev/null 2>&1 || BRANCH=main
+            git clone -q --depth 1 --branch "$BRANCH" "https://github.com/$FREE_REPO.git" "other/$SLUG"
+            echo "free plugin from $FREE_REPO@$BRANCH"
+            rm -rf "other/$SLUG/.git" "other/$SLUG/.github" "other/$SLUG/tests"
+            echo "free: $(grep -m1 -iE 'Version:' "other/$SLUG/$MAIN_FILE")"
+            echo "OTHER=$SLUG" >> "$GITHUB_ENV"; echo "SELF=$SLUG-pro" >> "$GITHUB_ENV"
+          fi
+
+      - name: Start WordPress (wp-env, PHP 7.4)
+        uses: ./b-carousel-block/.github/actions/wp-env   # literal: `uses` can't take an expression; = ./<slug>/...
+        with:
+          php: '7.4'
+          slug: ${{ inputs.slug }}
+          folder: ${{ env.SELF }}
+          mappings: '"wp-content/plugins/${{ env.OTHER }}": "./other/${{ env.OTHER }}"'
+
+      - name: Both active in both load orders, then free alone
+        run: |
+          BLOCK=$(python3 -c 'import json,glob; print(next(json.load(open(f))["name"] for f in sorted(glob.glob("'"$SLUG"'/build/**/block.json", recursive=True))))')
+          echo "block: $BLOCK"
+          BLOCK="$BLOCK" bash "$SLUG/tests/ci/coexist.sh"
+
+      - name: Upload debug log
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coexistence-debug-log
+          path: coexist-debug.log
+          if-no-files-found: ignore
+          retention-days: 7
+
+  # ---------------------------------------------------------------------------
+  phpunit:
+    name: PHPUnit (PHP ${{ matrix.php }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['7.4', '8.3']
+    env:
+      SLUG: ${{ inputs.slug }}
+      WP_ENV: npx -y @wordpress/env@10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+          path: ${{ inputs.slug }}
+          persist-credentials: false
+
+      - name: Reduce to the shipping tree
+        uses: ./b-carousel-block/.github/actions/ship-tree   # literal: `uses` can't take an expression; = ./<slug>/...
+        with:
+          slug: ${{ inputs.slug }}
+
+      # PHPUnit + the Yoast polyfills are installed on the runner (same PHP as the
+      # container) into tests/php/vendor, which the plugin mount carries into wp-env.
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          coverage: none
+          tools: composer:v2
+
+      - name: Cache composer
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/composer
+          key: composer-php${{ matrix.php }}-${{ hashFiles(format('{0}/tests/php/composer.lock', inputs.slug)) }}
+
+      - name: Install test dependencies
+        working-directory: ${{ inputs.slug }}/tests/php
+        run: composer install --no-interaction --no-progress --prefer-dist
+
+      - name: Start WordPress (wp-env, PHP ${{ matrix.php }})
+        uses: ./b-carousel-block/.github/actions/wp-env   # literal: `uses` can't take an expression; = ./<slug>/...
+        with:
+          php: ${{ matrix.php }}
+          slug: ${{ inputs.slug }}
+
+      # tests-cli = the tests instance (own database), WP_TESTS_DIR already points at the suite
+      - name: Run PHPUnit
+        run: |
+          $WP_ENV run tests-cli --env-cwd="wp-content/plugins/$SLUG" -- \
+            tests/php/vendor/bin/phpunit -c tests/php/phpunit.xml.dist --log-junit tests/php/junit.xml
+
+      - name: Annotate failures
+        if: failure()
+        run: |
+          python3 - "$SLUG/tests/php/junit.xml" "$SLUG" <<'EOF'
+          import sys, os, xml.etree.ElementTree as ET
+          path, slug = sys.argv[1], sys.argv[2]
+          if not os.path.exists(path): sys.exit(0)
+          for tc in ET.parse(path).iter('testcase'):
+              for kind in ('failure', 'error'):
+                  for node in tc.findall(kind):
+                      text = (node.get('message') or '') + '\n' + (node.text or '')
+                      msg = ' | '.join(l.strip() for l in text.strip().splitlines() if l.strip())[:600]
+                      f = os.path.relpath(tc.get('file', ''), os.getcwd()) if tc.get('file') else ''
+                      print(f"::error file={f},line={tc.get('line', 1)},title={tc.get('class')}::{tc.get('name')}: {msg}")
+          EOF
+
+      - name: Container logs
+        if: failure()
+        run: $WP_ENV logs all --watch=false || true
+
+      - name: Collect debug.log
+        if: failure()
+        run: $WP_ENV run tests-cli --env-cwd=wp-content cat debug.log > wp-debug.log 2>/dev/null || true
+
+      - name: Upload failure artifacts
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: phpunit-failure-php${{ matrix.php }}
+          path: |
+            ${{ inputs.slug }}/tests/php/junit.xml
+            wp-debug.log
+          if-no-files-found: ignore
+          retention-days: 7
+
+  # ---------------------------------------------------------------------------
+  guidelines:
+    name: WordPress.org guidelines
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: ${{ inputs.slug }}
+    env:
+      IGNORE: ${{ inputs.guidelines_ignore }}
+      MAIN_FILE: ${{ inputs.main_file }}
+      FREE: ${{ inputs.free_build && '--free' || '' }}   # directory-only rules for WordPress.org builds
+    # Every step runs even when an earlier one fails, so one run lists everything to fix.
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+          path: ${{ inputs.slug }}
+          persist-credentials: false
+
+      - name: Reduce to the shipping tree
+        uses: ./b-carousel-block/.github/actions/ship-tree   # literal: `uses` can't take an expression; = ./<slug>/...
+        with:
+          slug: ${{ inputs.slug }}
+
+      - name: No Pro or licence code in the free build (guideline 5)
+        if: ${{ inputs.free_build && !cancelled() }}
+        run: python3 .github/compliance/guidelines.py trialware --ignore "$IGNORE"
+
+      - name: Every outside host is described in the readme (guidelines 6, 7, 9)
+        if: ${{ !cancelled() }}
+        run: python3 .github/compliance/guidelines.py hosts --ignore "$IGNORE"
+
+      - name: No broken links in the readme (guideline 12)
+        if: ${{ !cancelled() }}
+        run: python3 .github/compliance/guidelines.py links --main "$MAIN_FILE"
+
+      - name: Plugin header and readme.txt agree, versions and requirements (guidelines 1, 12, 15)
+        if: ${{ !cancelled() }}
+        run: python3 .github/compliance/guidelines.py readme --main "$MAIN_FILE" $FREE
+
+      - name: No code the review team rejects (guidelines 8, 11, security and structure)
+        if: ${{ !cancelled() }}
+        run: python3 .github/compliance/guidelines.py code --ignore "$IGNORE" $FREE
+
+      - name: The zip holds only what should ship (guidelines 1, 4, 13, blocks)
+        if: ${{ !cancelled() }}
+        run: python3 .github/compliance/guidelines.py package --ignore "$IGNORE" $FREE
+
+      - name: Text domains, and .pot/.po/.json up to date with the code
+        if: ${{ !cancelled() }}
+        run: python3 .github/compliance/guidelines.py i18n --ignore "$IGNORE" $FREE
+
+      - name: Freemius SDK set up as WordPress.org and the SDK expect
+        if: ${{ !cancelled() }}
+        run: python3 .github/compliance/guidelines.py freemius --main "$MAIN_FILE" $FREE

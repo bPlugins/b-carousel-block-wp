@@ -1,0 +1,49 @@
+// Layers: per-device visibility and click actions inside Custom Blocks slides, and the Outline block style.
+// The classes come from includes/Layers.php (frontend and the editor carousel) or src/Layers/markup.js (content modal preview).
+// Selectors repeat .bicbLayer to outrank core's block list selectors in the content modal.
+
+.bicbLayer.bicbLayer {
+	&.bicbLayerAction {
+		cursor: pointer;
+
+		&:focus-visible {
+			outline: 2px solid currentColor;
+			outline-offset: 3px;
+		}
+	}
+}
+
+// A decorative layer the Premium version placed absolutely (includes/Layers.php): in the flow it would fill the slide ahead of the copy, so it is hidden instead (the Layer panel says so)
+.bicbLayer.bicbLayerUnplaced {
+	display: none !important;
+}
+
+// Same as bpl-tools/utils/data tabBreakpoint / mobileBreakpoint (Common/Style.js)
+$tabBreakpoint: 1024px;
+$mobileBreakpoint: 640px;
+
+// Per-device visibility, at the plugin breakpoints. !important beats core's layout display (flex, grid) on groups. A hidden block's element animations run on a box that never paints, so nothing breaks
+@media only screen and (min-width: #{$tabBreakpoint + 1}) {
+	.bicbLayer.bicbLayerHideDesktop {
+		display: none !important;
+	}
+}
+
+@media only screen and (min-width: #{$mobileBreakpoint + 1}) and (max-width: $tabBreakpoint) {
+	.bicbLayer.bicbLayerHideTablet {
+		display: none !important;
+	}
+}
+
+@media only screen and (max-width: $mobileBreakpoint) {
+	.bicbLayer.bicbLayerHideMobile {
+		display: none !important;
+	}
+}
+
+// Outline block style for headings and paragraphs: the stroke takes the text colour, the fill goes transparent
+.wp-block-bicb-carousel .carouselItem.content .is-style-bicbOutline,
+.bPlBlockContentArea .is-style-bicbOutline {
+	-webkit-text-fill-color: transparent;
+	-webkit-text-stroke: max(1px, 0.025em) currentColor;
+}

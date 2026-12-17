@@ -1,0 +1,13 @@
+# Outside hosts the shipped code mentions but never contacts: links a person may click, and
+# strings inside bundled libraries. Every other host must be described under
+# "== External services ==" in readme.txt. Read by guidelines.py hosts.
+#
+# Only add a host here when nothing requests it: no fetch, no wp_remote_*, no <script>, <img>,
+# <iframe> or CSS url() that loads on its own.
+# `*.example.com` covers example.com and its subdomains.
+
+www.gnu.org           # License URI in the plugin header and the readme
+wordpress.org         # Plugin page and "Rate us" review links on the dashboard and in the setup wizard, open in a new tab
+facebook.com          # "Join the community" link on the dashboard
+bit.ly                # Immer's minified error message text in the editor bundle, never loaded
+reactrouter.com       # React Router's error message text in the dashboard bundle, never loaded
