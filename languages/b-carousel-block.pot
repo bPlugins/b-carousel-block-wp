@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-13T10:27:49+00:00\n"
+"POT-Creation-Date: 2026-12-17T06:54:03+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: b-carousel-block\n"
@@ -24,7 +24,6 @@ msgstr ""
 
 #: build/index.js:1
 #: build/admin/dashboard.js:2
-#: build/admin/onboarding.js:1
 msgid "Effect"
 msgstr ""
 
@@ -187,7 +186,6 @@ msgstr ""
 
 #: build/index.js:1
 #: build/admin/dashboard.js:2
-#: build/admin/onboarding.js:1
 msgid "Caption"
 msgstr ""
 
@@ -741,11 +739,6 @@ msgstr ""
 
 #: build/index.js:1
 #: build/admin/dashboard.js:2
-msgid "Setup Guide"
-msgstr ""
-
-#: build/index.js:1
-#: build/admin/dashboard.js:2
 msgid "Welcome"
 msgstr ""
 
@@ -755,19 +748,12 @@ msgid "Demos"
 msgstr ""
 
 #: build/index.js:1
-#: build/admin/onboarding.js:1
-msgid "Create Your First Carousel"
-msgstr ""
-
-#: build/index.js:1
 #: build/admin/dashboard.js:2
-#: build/admin/onboarding.js:1
 msgid "Responsive Image and Content Carousel"
 msgstr ""
 
 #: build/index.js:1
 #: build/admin/dashboard.js:2
-#: build/admin/onboarding.js:1
 msgid "Create stunning carousels effortlessly with the Carousel Block. Showcase your images in an elegant carousel directly within the Gutenberg editor."
 msgstr ""
 
@@ -778,267 +764,87 @@ msgstr ""
 
 #: build/index.js:1
 #: build/admin/dashboard.js:2
-#: build/admin/onboarding.js:1
 msgid "See All Demos"
 msgstr ""
 
 #: build/index.js:1
 #: build/admin/dashboard.js:2
-#: build/admin/onboarding.js:1
 msgid "Default Carousel"
 msgstr ""
 
 #: build/index.js:1
 #: build/admin/dashboard.js:2
-#: build/admin/onboarding.js:1
 msgid "Caption on Hover (Pro)"
 msgstr ""
 
 #: build/index.js:1
 #: build/admin/dashboard.js:2
-#: build/admin/onboarding.js:1
 msgid "Caption Center (Pro)"
 msgstr ""
 
 #: build/index.js:1
 #: build/admin/dashboard.js:2
-#: build/admin/onboarding.js:1
 msgid "Caption Below (Pro)"
 msgstr ""
 
 #: build/index.js:1
 #: build/admin/dashboard.js:2
-#: build/admin/onboarding.js:1
 msgid "Lightbox (Pro)"
 msgstr ""
 
 #: build/index.js:1
 #: build/admin/dashboard.js:2
-#: build/admin/onboarding.js:1
 msgid "Fade Effect"
 msgstr ""
 
 #: build/index.js:1
 #: build/admin/dashboard.js:2
-#: build/admin/onboarding.js:1
 msgid "Cube Effect (Pro)"
 msgstr ""
 
 #: build/index.js:1
 #: build/admin/dashboard.js:2
-#: build/admin/onboarding.js:1
 msgid "Creative Effect"
 msgstr ""
 
 #: build/index.js:1
 #: build/admin/dashboard.js:2
-#: build/admin/onboarding.js:1
 msgid "Coverflow Effect (Pro)"
 msgstr ""
 
 #: build/index.js:1
 #: build/admin/dashboard.js:2
-#: build/admin/onboarding.js:1
 msgid "Flip Effect (Pro)"
 msgstr ""
 
 #: build/index.js:1
 #: build/admin/dashboard.js:2
-#: build/admin/onboarding.js:1
 msgid "Cards Effect (Pro)"
 msgstr ""
 
 #: build/index.js:1
 #: build/admin/dashboard.js:2
-#: build/admin/onboarding.js:1
 msgid "Plugin settings, including Load Google Fonts"
 msgstr ""
 
 #: build/index.js:1
 #: build/admin/dashboard.js:2
-#: build/admin/onboarding.js:1
 msgid "The Template Library connection, favorites and cached template lists"
 msgstr ""
 
 #: build/index.js:1
 #: build/admin/dashboard.js:2
-#: build/admin/onboarding.js:1
-msgid "Setup wizard answers"
-msgstr ""
-
-#: build/index.js:1
-#: build/admin/dashboard.js:2
-#: build/admin/onboarding.js:1
 msgid "Buy Now ➜"
 msgstr ""
 
 #: build/index.js:1
 #: build/admin/dashboard.js:2
-#: build/admin/onboarding.js:1
 msgid "Best Value"
 msgstr ""
 
 #: build/index.js:1
-#: build/admin/onboarding.js:1
-msgid "Welcome to Carousel Block"
-msgstr ""
-
-#: build/index.js:1
-#: build/admin/onboarding.js:1
-msgid "Build responsive image and content carousels right in the block editor, without code."
-msgstr ""
-
-#: build/index.js:1
-#: build/admin/onboarding.js:1
-msgid "Carousel Block overview"
-msgstr ""
-
-#: build/index.js:1
-#: build/admin/onboarding.js:1
-msgid "Image carousels, logo sliders and galleries from the Media Library"
-msgstr ""
-
-#: build/index.js:1
-#: build/admin/onboarding.js:1
-msgid "Content slides built from any blocks, with entrance animations"
-msgstr ""
-
-#: build/index.js:1
-#: build/admin/onboarding.js:1
-msgid "Columns, height and width for desktop, tablet and mobile"
-msgstr ""
-
-#: build/index.js:1
-#: build/admin/onboarding.js:1
-msgid "Ready-made designs in the Template Library"
-msgstr ""
-
-#: build/index.js:1
-#: build/admin/onboarding.js:1
-msgid "Let's Get Started"
-msgstr ""
-
-#: build/index.js:1
-#: build/admin/onboarding.js:1
-msgid "What's Included"
-msgstr ""
-
-#: build/index.js:1
 #: build/admin/dashboard.js:2
-#: build/admin/onboarding.js:1
 msgid "Start Now"
-msgstr ""
-
-#: build/index.js:1
-#: build/admin/onboarding.js:1
-msgid "Everything below is ready to use on this site."
-msgstr ""
-
-#: build/index.js:1
-#: build/admin/onboarding.js:1
-msgid "Image & Content Carousels"
-msgstr ""
-
-#: build/index.js:1
-#: build/admin/onboarding.js:1
-msgid "Slides from images, or from any blocks in their own editor."
-msgstr ""
-
-#: build/index.js:1
-#: build/admin/onboarding.js:1
-msgid "Arrows & Pagination"
-msgstr ""
-
-#: build/index.js:1
-#: build/admin/onboarding.js:1
-msgid "Plain, Circle and Square arrows, and Bullets, Pills, Fraction and Progress Bar pagination, in many positions."
-msgstr ""
-
-#: build/index.js:1
-#: build/admin/onboarding.js:1
-msgid "Autoplay, Touch & Effects"
-msgstr ""
-
-#: build/index.js:1
-#: build/admin/onboarding.js:1
-msgid "Autoplay with pause on hover, touch swipe, and Slide, Fade and Creative effects."
-msgstr ""
-
-#: build/index.js:1
-#: build/admin/onboarding.js:1
-msgid "Entrance Animations"
-msgstr ""
-
-#: build/index.js:1
-#: build/admin/onboarding.js:1
-msgid "Fade, Fade Up, Fade Down, Slide From Left, Slide From Right and Zoom In for the blocks, images and captions in each slide."
-msgstr ""
-
-#: build/index.js:1
-#: build/admin/onboarding.js:1
-msgid "Responsive Layout"
-msgstr ""
-
-#: build/index.js:1
-#: build/admin/onboarding.js:1
-msgid "Columns, width and height for desktop, tablet and mobile."
-msgstr ""
-
-#: build/index.js:1
-#: build/admin/dashboard.js:2
-#: build/admin/onboarding.js:1
-msgid "Included"
-msgstr ""
-
-#: build/index.js:1
-#: build/admin/onboarding.js:1
-#: build/template-library.js:1
-msgid "Template Library"
-msgstr ""
-
-#: build/index.js:1
-#: build/admin/onboarding.js:1
-msgid "Import ready-made carousel designs from the editor toolbar."
-msgstr ""
-
-#: build/index.js:1
-#: build/admin/onboarding.js:1
-msgid "Compare Free and Pro"
-msgstr ""
-
-#: build/index.js:1
-#: build/admin/onboarding.js:1
-msgid "You're All Set!"
-msgstr ""
-
-#: build/index.js:1
-#: build/admin/onboarding.js:1
-msgid "Your first carousel is a couple of clicks away."
-msgstr ""
-
-#: build/index.js:1
-#: build/admin/onboarding.js:1
-msgid "Adding a carousel in the block editor:"
-msgstr ""
-
-#: build/index.js:1
-#: build/admin/onboarding.js:1
-msgid "Open any post or page and type <strong>/Carousel</strong> to insert the block."
-msgstr ""
-
-#: build/index.js:1
-#: build/admin/onboarding.js:1
-msgid "Pick <strong>Image</strong> for a photo or logo carousel, or <strong>Custom Blocks/Content</strong> to build slides from any blocks."
-msgstr ""
-
-#: build/index.js:1
-#: build/admin/onboarding.js:1
-msgid "Set columns, arrows, pagination and autoplay in the sidebar, or import a ready-made design from the <strong>Template Library</strong> button in the toolbar."
-msgstr ""
-
-#: build/index.js:1
-#: build/admin/onboarding.js:1
-msgid "Read the Documentation"
 msgstr ""
 
 #: build/index.js:1
@@ -1119,6 +925,11 @@ msgstr ""
 #: build/index.js:1
 #: build/admin/dashboard.js:2
 msgid "Fine-tune colors, borders and captions in the <strong>Style</strong> tab, or start from a ready-made design with the <strong>Template Library</strong> button in the editor toolbar. Publish when ready."
+msgstr ""
+
+#: build/index.js:1
+#: build/template-library.js:1
+msgid "Template Library"
 msgstr ""
 
 #: build/index.js:1
@@ -1445,6 +1256,11 @@ msgstr ""
 
 #: build/index.js:1
 #: build/admin/dashboard.js:2
+msgid "Included"
+msgstr ""
+
+#: build/index.js:1
+#: build/admin/dashboard.js:2
 msgid "Not included"
 msgstr ""
 
@@ -1511,93 +1327,6 @@ msgstr ""
 #: build/index.js:1
 #: build/admin/dashboard.js:2
 msgid "Upgrade Pro"
-msgstr ""
-
-#: build/index.js:1
-#: build/admin/onboarding.js:1
-msgid "Setup progress"
-msgstr ""
-
-#. 1: Step number, 2: Total number of steps.
-#: build/index.js:1
-#: build/admin/onboarding.js:1
-#, js-format
-msgid "Step %1$d of %2$d"
-msgstr ""
-
-#: build/index.js:1
-#: build/admin/onboarding.js:1
-msgid "Back"
-msgstr ""
-
-#: build/index.js:1
-#: build/admin/onboarding.js:1
-msgid "Go to Dashboard"
-msgstr ""
-
-#: build/index.js:1
-#: build/admin/onboarding.js:1
-msgid "Finish"
-msgstr ""
-
-#: build/index.js:1
-#: build/admin/onboarding.js:1
-msgid "Continue"
-msgstr ""
-
-#. %s: Plugin name.
-#: build/index.js:1
-#: build/admin/onboarding.js:1
-#, js-format
-msgid "%s — video tutorial"
-msgstr ""
-
-#: build/index.js:1
-#: build/admin/onboarding.js:1
-msgid "Video tutorial"
-msgstr ""
-
-#. %s: Video title.
-#: build/index.js:1
-#: build/admin/onboarding.js:1
-#, js-format
-msgid "%s — watch video (opens in a new tab)"
-msgstr ""
-
-#. %s: Setting ID.
-#: build/index.js:1
-#: build/admin/onboarding.js:1
-#, js-format
-msgid "%s hex value"
-msgstr ""
-
-#. %s: Setting label.
-#: build/index.js:1
-#: build/admin/onboarding.js:1
-#, js-format
-msgid "What is “%s”?"
-msgstr ""
-
-#: build/index.js:1
-#: build/admin/onboarding.js:1
-msgid "More information"
-msgstr ""
-
-#: build/index.js:1
-#: build/admin/dashboard.js:2
-#: build/admin/onboarding.js:1
-#: build/template-library.js:1
-msgid "Close"
-msgstr ""
-
-#: build/index.js:1
-#: build/admin/onboarding.js:1
-msgid "Exit Guided Setup"
-msgstr ""
-
-#: build/index.js:1
-#: build/admin/onboarding.js:1
-msgid "Could not save your settings. Please try again."
 msgstr ""
 
 #: build/index.js:1
@@ -2010,6 +1739,12 @@ msgstr ""
 #: build/index.js:1
 #: build/admin/dashboard.js:2
 msgid "Enable data deletion on uninstall?"
+msgstr ""
+
+#: build/index.js:1
+#: build/admin/dashboard.js:2
+#: build/template-library.js:1
+msgid "Close"
 msgstr ""
 
 #: build/index.js:1
@@ -3267,43 +3002,28 @@ msgstr ""
 msgid "https://bplugins.com"
 msgstr ""
 
-#: includes/admin/Onboarding.php:73
-#: includes/admin/Onboarding.php:87
-msgid "Carousel Block Setup"
-msgstr ""
-
-#: includes/admin/Onboarding.php:148
-#: includes/Templates/Templates.php:73
-#: includes/Templates/Templates.php:147
-#: includes/Templates/Templates.php:203
-#: includes/Templates/Templates.php:254
-#: includes/Templates/Templates.php:346
-#: includes/Templates/Templates.php:397
-msgid "Insufficient Permissions"
-msgstr ""
-
 #: includes/admin/SubMenu.php:34
 msgid "Carousel Block - bPlugins"
 msgstr ""
 
-#: includes/Options.php:60
-#: includes/Options.php:93
+#: includes/Options.php:122
+#: includes/Options.php:164
 msgid "Permission denied."
 msgstr ""
 
-#: includes/Options.php:70
+#: includes/Options.php:132
 msgid "All plugin data will be deleted when uninstalled."
 msgstr ""
 
-#: includes/Options.php:71
+#: includes/Options.php:133
 msgid "Plugin data will be preserved when uninstalled."
 msgstr ""
 
-#: includes/Options.php:103
+#: includes/Options.php:174
 msgid "Google Fonts are on. Fonts chosen in the carousels now load from Google."
 msgstr ""
 
-#: includes/Options.php:104
+#: includes/Options.php:175
 msgid "Google Fonts are off. Nothing is loaded from Google."
 msgstr ""
 
@@ -3347,30 +3067,39 @@ msgstr ""
 msgid "Carousel Creative effect"
 msgstr ""
 
-#: includes/Templates/Templates.php:69
-#: includes/Templates/Templates.php:143
-#: includes/Templates/Templates.php:199
-#: includes/Templates/Templates.php:212
-#: includes/Templates/Templates.php:250
-#: includes/Templates/Templates.php:342
-#: includes/Templates/Templates.php:393
+#: includes/Templates/Templates.php:61
+#: includes/Templates/Templates.php:135
+#: includes/Templates/Templates.php:191
+#: includes/Templates/Templates.php:204
+#: includes/Templates/Templates.php:242
+#: includes/Templates/Templates.php:334
+#: includes/Templates/Templates.php:385
 msgid "Invalid Request"
 msgstr ""
 
-#: includes/Templates/Templates.php:96
-#: includes/Templates/Templates.php:171
+#: includes/Templates/Templates.php:65
+#: includes/Templates/Templates.php:139
+#: includes/Templates/Templates.php:195
+#: includes/Templates/Templates.php:246
+#: includes/Templates/Templates.php:338
+#: includes/Templates/Templates.php:389
+msgid "Insufficient Permissions"
+msgstr ""
+
+#: includes/Templates/Templates.php:88
+#: includes/Templates/Templates.php:163
 msgid "Could not load the templates."
 msgstr ""
 
-#: includes/Templates/Templates.php:223
+#: includes/Templates/Templates.php:215
 msgid "This template cannot be imported here."
 msgstr ""
 
-#: includes/Templates/Templates.php:279
+#: includes/Templates/Templates.php:271
 msgid "Failed to fetch templates"
 msgstr ""
 
-#: includes/Templates/Templates.php:428
+#: includes/Templates/Templates.php:420
 msgid "The Template Library is not connected."
 msgstr ""
 
@@ -3378,7 +3107,7 @@ msgstr ""
 msgid "Carousel Block Pro is active, so the free Carousel Block plugin is paused. Pro includes everything it does, so you can deactivate the free plugin."
 msgstr ""
 
-#: index.php:145
+#: index.php:144
 msgid "Help & Demos"
 msgstr ""
 

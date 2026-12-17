@@ -13,8 +13,6 @@ const navigation = [
 ];
 
 const Layout = (props) => {
-	const { setupUrl } = props;
-
 	const location = useLocation();
 
 	return <div className='bPlDashboard'>
@@ -28,8 +26,6 @@ const Layout = (props) => {
 					{item.name}
 				</Link>)}
 
-				{/* The setup wizard is its own full-screen admin page, not a dashboard route */}
-				{setupUrl && <a className='navLink' href={setupUrl}>{__('Setup Guide', 'b-carousel-block')}</a>}
 			</nav>
 		</Header>
 

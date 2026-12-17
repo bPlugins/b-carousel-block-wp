@@ -2,14 +2,14 @@ import { __ } from '@wordpress/i18n';
 
 import { gutenbergTabIcon } from './icons';
 
-// Bundled with the plugin, so the dashboard and the setup wizard load no image from another server
+// Bundled with the plugin, so the dashboard loads no image from another server
 import logo from '../images/icon.png';
 import thumbnail from '../images/thumbnail.png';
 
 const slug = 'b-carousel-block';
 
 export const dashboardInfo = (info) => {
-	const { version, startUrl, setupUrl = '', adminUrl = '', deleteDataOnUninstall = false, uninstallNonce = '', googleFonts = false, googleFontsNonce = '' } = info;
+	const { version, startUrl, adminUrl = '', deleteDataOnUninstall = false, uninstallNonce = '', googleFonts = false, googleFontsNonce = '' } = info;
 
 	return {
 		name: 'Carousel Block',
@@ -18,7 +18,6 @@ export const dashboardInfo = (info) => {
 		slug,
 		version,
 		adminUrl,
-		setupUrl,
 		displayOurPlugins: true,
 		media: {
 			logo,
@@ -251,8 +250,7 @@ export const settingsInfo = {
 	ajaxAction: 'bicbSaveUninstallOption',
 	cleanupItems: [
 		__('Plugin settings, including Load Google Fonts', 'b-carousel-block'),
-		__('The Template Library connection, favorites and cached template lists', 'b-carousel-block'),
-		__('Setup wizard answers', 'b-carousel-block')
+		__('The Template Library connection, favorites and cached template lists', 'b-carousel-block')
 	]
 }
 
@@ -384,48 +382,3 @@ export const productInfo = {
 		}
 	]
 };
-
-// ─── Setup wizard (bpl-tools Admin/Onboarding) ────────────────────────────────
-// The free plugin's wizard covers what the free plugin does: no locked rows and no Pro-only choices.
-export const onboardingInfo = ({ compareUrl = '' } = {}) => [
-	{
-		key: 'welcome',
-		title: __('Welcome to Carousel Block', 'b-carousel-block'),
-		subtitle: __('Build responsive image and content carousels right in the block editor, without code.', 'b-carousel-block'),
-		// A local poster (media.thumbnail) that opens the video on YouTube in a new tab
-		video: { url: 'https://www.youtube.com/watch?v=LPbxSxo8eP8', isYoutube: true, title: __('Carousel Block overview', 'b-carousel-block') },
-		bullets: [
-			__('Image carousels, logo sliders and galleries from the Media Library', 'b-carousel-block'),
-			__('Content slides built from any blocks, with entrance animations', 'b-carousel-block'),
-			__('Columns, height and width for desktop, tablet and mobile', 'b-carousel-block'),
-			__('Ready-made designs in the Template Library', 'b-carousel-block')
-		],
-		nextLabel: __('Let\'s Get Started', 'b-carousel-block')
-	},
-	{
-		key: 'features',
-		title: __('What\'s Included', 'b-carousel-block'),
-		subtitle: __('Everything below is ready to use on this site.', 'b-carousel-block'),
-		features: [
-			{ title: __('Image & Content Carousels', 'b-carousel-block'), badge: __('Included', 'b-carousel-block'), description: __('Slides from images, or from any blocks in their own editor.', 'b-carousel-block') },
-			{ title: __('Arrows & Pagination', 'b-carousel-block'), badge: __('Included', 'b-carousel-block'), description: __('Plain, Circle and Square arrows, and Bullets, Pills, Fraction and Progress Bar pagination, in many positions.', 'b-carousel-block') },
-			{ title: __('Autoplay, Touch & Effects', 'b-carousel-block'), badge: __('Included', 'b-carousel-block'), description: __('Autoplay with pause on hover, touch swipe, and Slide, Fade and Creative effects.', 'b-carousel-block') },
-			{ title: __('Entrance Animations', 'b-carousel-block'), badge: __('Included', 'b-carousel-block'), description: __('Fade, Fade Up, Fade Down, Slide From Left, Slide From Right and Zoom In for the blocks, images and captions in each slide.', 'b-carousel-block') },
-			{ title: __('Responsive Layout', 'b-carousel-block'), badge: __('Included', 'b-carousel-block'), description: __('Columns, width and height for desktop, tablet and mobile.', 'b-carousel-block') },
-			{ title: __('Template Library', 'b-carousel-block'), badge: __('Included', 'b-carousel-block'), description: __('Import ready-made carousel designs from the editor toolbar.', 'b-carousel-block') }
-		],
-		...(compareUrl ? { secondaryAction: { label: __('Compare Free and Pro', 'b-carousel-block'), url: compareUrl } } : {})
-	},
-	{
-		key: 'done',
-		title: __('You\'re All Set!', 'b-carousel-block'),
-		subtitle: __('Your first carousel is a couple of clicks away.', 'b-carousel-block'),
-		tipsLabel: __('Adding a carousel in the block editor:', 'b-carousel-block'),
-		tips: [
-			__('Open any post or page and type <strong>/Carousel</strong> to insert the block.', 'b-carousel-block'),
-			__('Pick <strong>Image</strong> for a photo or logo carousel, or <strong>Custom Blocks/Content</strong> to build slides from any blocks.', 'b-carousel-block'),
-			__('Set columns, arrows, pagination and autoplay in the sidebar, or import a ready-made design from the <strong>Template Library</strong> button in the toolbar.', 'b-carousel-block')
-		],
-		secondaryAction: { label: __('Read the Documentation', 'b-carousel-block'), url: `https://bplugins.com/docs/${slug}/` }
-	}
-];

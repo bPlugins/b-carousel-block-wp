@@ -747,19 +747,11 @@ msgid "Settings"
 msgstr ""
 
 #: build/index.js:1
-msgid "Setup Guide"
-msgstr ""
-
-#: build/index.js:1
 msgid "Welcome"
 msgstr ""
 
 #: build/index.js:1
 msgid "Demos"
-msgstr ""
-
-#: build/index.js:1
-msgid "Create Your First Carousel"
 msgstr ""
 
 #: build/index.js:1
@@ -833,10 +825,6 @@ msgid "The Template Library connection, favorites and cached template lists"
 msgstr ""
 
 #: build/index.js:1
-msgid "Setup wizard answers"
-msgstr ""
-
-#: build/index.js:1
 msgid "Buy Now ➜"
 msgstr ""
 
@@ -845,146 +833,7 @@ msgid "Best Value"
 msgstr ""
 
 #: build/index.js:1
-msgid "Welcome to Carousel Block"
-msgstr ""
-
-#: build/index.js:1
-msgid ""
-"Build responsive image and content carousels right in the block editor, "
-"without code."
-msgstr ""
-
-#: build/index.js:1
-msgid "Carousel Block overview"
-msgstr ""
-
-#: build/index.js:1
-msgid "Image carousels, logo sliders and galleries from the Media Library"
-msgstr ""
-
-#: build/index.js:1
-msgid "Content slides built from any blocks, with entrance animations"
-msgstr ""
-
-#: build/index.js:1
-msgid "Columns, height and width for desktop, tablet and mobile"
-msgstr ""
-
-#: build/index.js:1
-msgid "Ready-made designs in the Template Library"
-msgstr ""
-
-#: build/index.js:1
-msgid "Let's Get Started"
-msgstr ""
-
-#: build/index.js:1
-msgid "What's Included"
-msgstr ""
-
-#: build/index.js:1
 msgid "Start Now"
-msgstr ""
-
-#: build/index.js:1
-msgid "Everything below is ready to use on this site."
-msgstr ""
-
-#: build/index.js:1
-msgid "Image & Content Carousels"
-msgstr ""
-
-#: build/index.js:1
-msgid "Slides from images, or from any blocks in their own editor."
-msgstr ""
-
-#: build/index.js:1
-msgid "Arrows & Pagination"
-msgstr ""
-
-#: build/index.js:1
-msgid ""
-"Plain, Circle and Square arrows, and Bullets, Pills, Fraction and Progress "
-"Bar pagination, in many positions."
-msgstr ""
-
-#: build/index.js:1
-msgid "Autoplay, Touch & Effects"
-msgstr ""
-
-#: build/index.js:1
-msgid ""
-"Autoplay with pause on hover, touch swipe, and Slide, Fade and Creative "
-"effects."
-msgstr ""
-
-#: build/index.js:1
-msgid "Entrance Animations"
-msgstr ""
-
-#: build/index.js:1
-msgid ""
-"Fade, Fade Up, Fade Down, Slide From Left, Slide From Right and Zoom In for "
-"the blocks, images and captions in each slide."
-msgstr ""
-
-#: build/index.js:1
-msgid "Responsive Layout"
-msgstr ""
-
-#: build/index.js:1
-msgid "Columns, width and height for desktop, tablet and mobile."
-msgstr ""
-
-#: build/index.js:1
-msgid "Included"
-msgstr ""
-
-#: build/index.js:1
-msgid "Template Library"
-msgstr ""
-
-#: build/index.js:1
-msgid "Import ready-made carousel designs from the editor toolbar."
-msgstr ""
-
-#: build/index.js:1
-msgid "Compare Free and Pro"
-msgstr ""
-
-#: build/index.js:1
-msgid "You're All Set!"
-msgstr ""
-
-#: build/index.js:1
-msgid "Your first carousel is a couple of clicks away."
-msgstr ""
-
-#: build/index.js:1
-msgid "Adding a carousel in the block editor:"
-msgstr ""
-
-#: build/index.js:1
-msgid ""
-"Open any post or page and type <strong>/Carousel</strong> to insert the "
-"block."
-msgstr ""
-
-#: build/index.js:1
-msgid ""
-"Pick <strong>Image</strong> for a photo or logo carousel, or <strong>Custom "
-"Blocks/Content</strong> to build slides from any blocks."
-msgstr ""
-
-#: build/index.js:1
-msgid ""
-"Set columns, arrows, pagination and autoplay in the sidebar, or import a "
-"ready-made design from the <strong>Template Library</strong> button in the "
-"toolbar."
-msgstr ""
-
-#: build/index.js:1
-msgid "Read the Documentation"
 msgstr ""
 
 #: build/index.js:1
@@ -1068,6 +917,10 @@ msgid ""
 "Fine-tune colors, borders and captions in the <strong>Style</strong> tab, "
 "or start from a ready-made design with the <strong>Template "
 "Library</strong> button in the editor toolbar. Publish when ready."
+msgstr ""
+
+#: build/index.js:1
+msgid "Template Library"
 msgstr ""
 
 #: build/index.js:1
@@ -1352,6 +1205,10 @@ msgid "Pro only"
 msgstr ""
 
 #: build/index.js:1
+msgid "Included"
+msgstr ""
+
+#: build/index.js:1
 msgid "Not included"
 msgstr ""
 
@@ -1407,71 +1264,6 @@ msgstr ""
 
 #: build/index.js:1
 msgid "Upgrade Pro"
-msgstr ""
-
-#: build/index.js:1
-msgid "Setup progress"
-msgstr ""
-
-#: build/index.js:1
-#. 1: Step number, 2: Total number of steps.
-msgid "Step %1$d of %2$d"
-msgstr ""
-
-#: build/index.js:1
-msgid "Back"
-msgstr ""
-
-#: build/index.js:1
-msgid "Go to Dashboard"
-msgstr ""
-
-#: build/index.js:1
-msgid "Finish"
-msgstr ""
-
-#: build/index.js:1
-msgid "Continue"
-msgstr ""
-
-#: build/index.js:1
-#. %s: Plugin name.
-msgid "%s — video tutorial"
-msgstr ""
-
-#: build/index.js:1
-msgid "Video tutorial"
-msgstr ""
-
-#: build/index.js:1
-#. %s: Video title.
-msgid "%s — watch video (opens in a new tab)"
-msgstr ""
-
-#: build/index.js:1
-#. %s: Setting ID.
-msgid "%s hex value"
-msgstr ""
-
-#: build/index.js:1
-#. %s: Setting label.
-msgid "What is “%s”?"
-msgstr ""
-
-#: build/index.js:1
-msgid "More information"
-msgstr ""
-
-#: build/index.js:1
-msgid "Close"
-msgstr ""
-
-#: build/index.js:1
-msgid "Exit Guided Setup"
-msgstr ""
-
-#: build/index.js:1
-msgid "Could not save your settings. Please try again."
 msgstr ""
 
 #: build/index.js:1
@@ -1842,6 +1634,10 @@ msgstr ""
 
 #: build/index.js:1
 msgid "Enable data deletion on uninstall?"
+msgstr ""
+
+#: build/index.js:1
+msgid "Close"
 msgstr ""
 
 #: build/index.js:1

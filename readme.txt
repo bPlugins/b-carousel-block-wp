@@ -369,7 +369,7 @@ The **Demos** page of the plugin's dashboard links to demo carousels. The dashbo
 * **Privacy policy:** https://bplugins.com/privacy-policy/
 
 = YouTube (youtube.com) =
-The plugin's dashboard and setup wizard link to tutorial videos on YouTube. Nothing is embedded: they show a thumbnail bundled with the plugin.
+The plugin's dashboard links to tutorial videos on YouTube. Nothing is embedded: they show a thumbnail bundled with the plugin.
 
 * **When:** Only when an administrator clicks a video, which opens it on YouTube in a new tab.
 * **Data sent:** The browser opens the YouTube page, which receives the IP address and browser details. Nothing from your site is sent.

@@ -56,7 +56,6 @@ if ( function_exists( 'bicb_fs' ) || $bicb_pro_is_active() ) {
 
 	require_once BICB_DIR_PATH . 'includes/fs-lite.php';
 	require_once BICB_DIR_PATH . 'includes/admin/SubMenu.php';
-	require_once BICB_DIR_PATH . 'includes/admin/Onboarding.php';
 
 	require_once BICB_DIR_PATH . 'includes/Patterns.php';
 	require_once BICB_DIR_PATH . 'includes/RenderApi.php';
@@ -230,7 +229,7 @@ if ( function_exists( 'bicb_fs' ) || $bicb_pro_is_active() ) {
 			}
 
 			/**
-			 * New page with the Carousel block already inserted, for the dashboard's Start Now button and the setup wizard.
+			 * New page with the Carousel block already inserted, for the dashboard's Start Now button.
 			 *
 			 * @since 1.3.0
 			 *
@@ -254,7 +253,6 @@ if ( function_exists( 'bicb_fs' ) || $bicb_pro_is_active() ) {
 						'version' => BICB_VERSION,
 						'adminUrl' => admin_url(),
 						'startUrl' => self::startUrl(),
-						'setupUrl' => \BICB\Onboarding::url(),
 						'deleteDataOnUninstall' => \BICB\Options::deleteDataOnUninstall(),
 						'uninstallNonce' => wp_create_nonce( 'bicbSaveUninstallOption' ),
 						'googleFonts' => \BICB\Options::googleFonts(),
