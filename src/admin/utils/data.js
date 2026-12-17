@@ -93,7 +93,7 @@ export const welcomeInfo = (adminUrl) => ({
 	},
 	changelogs: [
 		{
-			version: '1.3.0 - 15 Dec 2026',
+			version: '1.3.0 - 17 Dec 2026',
 			type: 'new',
 			list: [
 				'<strong>New:</strong> Custom Blocks source: build each slide from any blocks.',

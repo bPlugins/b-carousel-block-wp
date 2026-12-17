@@ -214,7 +214,7 @@ You can post your questions on the [support forum here](https://wordpress.org/su
 
 == Changelog ==
 
-= 1.3.0 - 15 Dec 2026 =
+= 1.3.0 - 17 Dec 2026 =
 * **New:** Custom Blocks source: build each slide from any blocks.
 * **New:** Template Library with ready-made carousel patterns.
 * **New:** Element animations for slide blocks, images and captions.
