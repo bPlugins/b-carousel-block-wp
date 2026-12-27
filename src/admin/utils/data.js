@@ -92,6 +92,20 @@ export const welcomeInfo = (adminUrl) => ({
 	},
 	changelogs: [
 		{
+			version: '1.3.1 - 27 Dec 2026',
+			type: 'fix',
+			list: [
+				'<strong>Security:</strong> Slide text and template data are cleaned before they are shown or saved.',
+				'<strong>Fix:</strong> A carousel inside another carousel&#39;s slide now works.',
+				'<strong>Privacy:</strong> Images of an imported template are copied to your Media Library, or replaced with a bundled placeholder.',
+				'<strong>Update:</strong> Template Library favorites are saved for each user.',
+				'<strong>Update:</strong> Slide, arrow and pagination classes also have <code>bicb</code> names. The old names stay, so your custom CSS keeps working.',
+				'<strong>Update:</strong> Code of Pro-only arrow and pagination styles removed from the free plugin, for smaller scripts and styles.',
+				'<strong>Update:</strong> New icon for the Pro notes.',
+				'<strong>Update:</strong> Freemius Lite SDK 2.3.5.'
+			]
+		},
+		{
 			version: '1.3.0 - 17 Dec 2026',
 			type: 'new',
 			list: [
@@ -135,7 +149,7 @@ export const welcomeInfo = (adminUrl) => ({
 			version: '1.2.0 - 26 Jan 26',
 			type: 'new',
 			list: [
-				'Add Masonry Layout'
+				'Add Masonry Layout (Pro)'
 			]
 		},
 		{

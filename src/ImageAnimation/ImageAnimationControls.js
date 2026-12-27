@@ -29,15 +29,15 @@ const ImageAnimationControls = ({ value = {}, onChange, isItem = false, isCaptio
 		const { in: animIn = {} } = value?.[target] || {};
 
 		return <>
-			<Label className={'image' === target ? 'mb5' : 'mt20 mb5'}>{label}</Label>
+			<Label className={'image' === target ? 'bPlMB5' : 'bPlMT20 bPlMB5'}>{label}</Label>
 
 			<SelectControl label={__('In Effect', 'b-carousel-block')} value={animIn.effect || ''} onChange={val => update(target, 'effect', val)} options={effectOptions} />
 
 			{/* An effect this version doesn't have (saved by the Premium version) just shows the element, so it gets no controls */}
 			{getEffect(animIn.effect) && <>
-				<RangeControl className='mt10' label={__('Duration (ms):', 'b-carousel-block')} value={animIn.duration ?? defaultDuration} onChange={val => update(target, 'duration', val)} min={limits.duration.min} max={limits.duration.max} step={50} />
+				<RangeControl className='bPlMT10' label={__('Duration (ms):', 'b-carousel-block')} value={animIn.duration ?? defaultDuration} onChange={val => update(target, 'duration', val)} min={limits.duration.min} max={limits.duration.max} step={50} />
 
-				<RangeControl className='mt10' label={__('Delay (ms):', 'b-carousel-block')} value={animIn.delay ?? 0} onChange={val => update(target, 'delay', val)} min={limits.delay.min} max={limits.delay.max} step={50} />
+				<RangeControl className='bPlMT10' label={__('Delay (ms):', 'b-carousel-block')} value={animIn.delay ?? 0} onChange={val => update(target, 'delay', val)} min={limits.delay.min} max={limits.delay.max} step={50} />
 			</>}
 		</>;
 	};

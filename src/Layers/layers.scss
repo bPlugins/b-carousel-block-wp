@@ -42,7 +42,7 @@ $mobileBreakpoint: 640px;
 }
 
 // Outline block style for headings and paragraphs: the stroke takes the text colour, the fill goes transparent
-.wp-block-bicb-carousel .carouselItem.content .is-style-bicbOutline,
+.wp-block-bicb-carousel .bicbCarouselItem.bicbContent .is-style-bicbOutline,
 .bPlBlockContentArea .is-style-bicbOutline {
 	-webkit-text-fill-color: transparent;
 	-webkit-text-stroke: max(1px, 0.025em) currentColor;

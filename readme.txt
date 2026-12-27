@@ -4,7 +4,7 @@ Donate link: https://www.buymeacoffee.com/abuhayat
 Tags: carousel, slider, image slider, content slider, logo carousel
 Requires at least: 6.5
 Tested up to: 7.2
-Stable tag: 1.3.0
+Stable tag: 1.3.1
 Requires PHP: 7.4
 License: GPLv3 or later
 License URI: http://www.gnu.org/licenses/gpl-3.0.html
@@ -18,19 +18,18 @@ Responsive image and content carousel block for Gutenberg, with autoplay, touch 
 
 **Carousel Block** is a responsive carousel and slider block for the WordPress block editor (Gutenberg). Build an image carousel, photo gallery slider, logo carousel, testimonial slider, hero banner slider or a content carousel made of any blocks, right inside the editor, with a live preview and no shortcodes, page builder or code.
 
-Powered by the Swiper engine, every carousel is touch and swipe friendly and looks right on desktop, tablet and mobile, with per-device widths, heights and column counts. Navigation arrows, pagination, autoplay, transition effects and entrance animations are all set from the block sidebar, and ready-made designs are one click away in the built-in Template Library.
+Powered by the Swiper engine, every carousel is touch and swipe friendly and looks right on desktop, tablet and mobile, with per-device widths, heights and column counts. Arrows, pagination, autoplay, effects and animations are all set from the block sidebar.
 
 https://youtube.com/watch?v=LPbxSxo8eP8
 
 
 = Build any kind of carousel =
 
-- **Image Carousel and Photo Slider** – Pick images from the Media Library, drag to reorder, add captions and links, and show several images per view.
+- **Image Carousel and Photo Slider** – Pick images from the Media Library, drag to reorder and show several per view.
 - **Logo Carousel and Client Logo Slider** – A clean, auto-playing strip of partner, client or brand logos with per-device column counts.
 - **Testimonial Slider** – Build each slide from blocks: a quote, the customer's name, photo and rating, with entrance animations.
-- **Hero and Banner Slider** – Full-width slides with a heading, text and buttons, fade or creative transitions, and a progress bar or dots.
-- **Content Carousel** – Any block in a slide: cards, features, team members, pricing tables, videos, embeds and more.
-- **Product and Portfolio Showcase** – Image slides with captions, click-through links and a lightbox (Pro).
+- **Hero and Banner Slider** – Full-width slides with a heading, text, buttons and fade or creative transitions.
+- **Content Carousel** – Any block in a slide: cards, team members, pricing tables, videos and more.
 - **Masonry Logo Wall and Scrolling Marquee (Pro)** – Rows of items that scroll on their own at the speed you set.
 
 
@@ -39,11 +38,11 @@ https://youtube.com/watch?v=LPbxSxo8eP8
 **Slide Sources**
 
 - **Image Carousel** – Add images from the Media Library or a URL, reorder them by drag and drop, duplicate or remove them.
-- **Custom Blocks/Content** – Each slide opens in its own block editor window, so a slide can hold any block.
+- **Custom Blocks/Content** – Each slide opens in its own block editor window.
 
 **Slides**
 
-- **Caption** – A caption on each image, with text alignment, typography (fonts load from Google Fonts only if you turn that on; off by default), colors, an overlay and padding.
+- **Caption** – A caption on each image, with text alignment, typography (Google Fonts are off by default), colors, an overlay and padding.
 - **Click Action** – Link a slide, and open it in the same tab or a new tab.
 - **Image Width** – Auto or full width.
 - **Slide Style** – Background, padding, border and corner radius for each slide.
@@ -68,7 +67,7 @@ https://youtube.com/watch?v=LPbxSxo8eP8
 
 **Slider Options**
 
-- **Playback** – Infinite loop, transition speed and touch move.
+- **Playback** – Infinite loop, speed, touch move and keyboard control.
 - **Autoplay** – Autoplay with a delay, Disable on Interaction and Pause on Mouse Enter.
 - **Effects** – Slide, Fade and Creative transitions.
 
@@ -80,7 +79,7 @@ https://youtube.com/watch?v=LPbxSxo8eP8
 
 **Templates**
 
-- **Template Library** – Import ready-made carousel patterns from the editor toolbar, with favorites; template images are added to your Media Library. An administrator connects the library first: nothing is requested from the template server before that.
+- **Template Library** – Import ready-made carousel patterns from the editor toolbar, with favorites; template images are added to your Media Library. An administrator connects the library first.
 - **Block Patterns** – Starter patterns in the block inserter.
 
 
@@ -98,23 +97,18 @@ https://youtube.com/watch?v=LPbxSxo8eP8
 
 ### How to use Carousel Block
 
-Getting started is easy.
-
 https://youtube.com/watch?v=BHxDuVF2M7E
 
 **Step by Step Setup**
 
-- Install and activate the Carousel Block plugin.
-- In the block editor, search for **Carousel** in the block inserter and add the block.
+- Search for **Carousel** in the block inserter and add the block.
 - Choose a source: **Image** for a gallery or logo slider, or **Custom Blocks/Content** for slides made of any blocks.
-- Add your slides, then set the layout, arrows, pagination, effects and style from the right-side settings sidebar.
-- Or open the **Template Library** in the editor toolbar and import a ready-made carousel.
-
-* For installation help click on Installation Tab.
+- Add your slides, then set the layout, arrows, pagination, effects and style in the sidebar.
+- Or import a ready-made carousel from the **Template Library** in the editor toolbar.
 
 
 = Feedback =
-- Did you like this plugin? Dislike it? Do you have a feature request? [Please share your feedback with us](mailto:support@bplugins.com 'Send feedback')
+- Do you have a feature request? [Please share your feedback with us](mailto:support@bplugins.com 'Send feedback')
 
 
 
@@ -214,6 +208,16 @@ You can post your questions on the [support forum here](https://wordpress.org/su
 
 == Changelog ==
 
+= 1.3.1 - 27 Dec 2026 =
+* **Security:** Slide text and template data are cleaned before they are shown or saved.
+* **Fix:** A carousel inside another carousel's slide now works.
+* **Privacy:** Images of an imported template are copied to your Media Library, or replaced with a bundled placeholder.
+* **Update:** Template Library favorites are saved for each user.
+* **Update:** Slide, arrow and pagination classes also have `bicb` names. The old names stay, so your custom CSS keeps working.
+* **Update:** Code of Pro-only arrow and pagination styles removed from the free plugin, for smaller scripts and styles.
+* **Update:** New icon for the Pro notes.
+* **Update:** Freemius Lite SDK 2.3.5.
+
 = 1.3.0 - 17 Dec 2026 =
 * **New:** Custom Blocks source: build each slide from any blocks.
 * **New:** Template Library with ready-made carousel patterns.
@@ -239,7 +243,7 @@ You can post your questions on the [support forum here](https://wordpress.org/su
 * **Update:** SDK
 
 = 1.2.0 - 26 Jan 2026 =
-* **New:** Add Masonry layout
+* **New:** Add Masonry layout (Pro)
 
 = 1.1.8 - 24 Nov 2025 =
 * Performance Improvement
@@ -308,8 +312,8 @@ The JavaScript and CSS in the `build` folder are compiled. Their human-readable 
 
 * **Plugin source code:** [https://github.com/bPlugins/b-carousel-block-wp](https://github.com/bPlugins/b-carousel-block-wp)
 * **Source of each release:** every release from 1.3.0 on has a [tag](https://github.com/bPlugins/b-carousel-block-wp/tags) named after its version number. The tag that matches the Stable tag above holds the exact source of this version.
-* **Shared components that `src` imports:** [github.com/bPlugins/bpl-tools](https://github.com/bPlugins/bpl-tools), version [3.0.0](https://github.com/bPlugins/bpl-tools/tree/v3.0.0)
-* **Usage-tracking opt-in (`vendor/freemius-lite`):** the Freemius Lite SDK, [github.com/bPlugins/freemius-lite-sdk](https://github.com/bPlugins/freemius-lite-sdk), version [2.3.2](https://github.com/bPlugins/freemius-lite-sdk/tree/v2.3.2). Its `src` folder holds the source of `vendor/freemius-lite/build`.
+* **Shared components that `src` imports:** [github.com/bPlugins/bpl-tools](https://github.com/bPlugins/bpl-tools), version [3.2.1](https://github.com/bPlugins/bpl-tools/tree/v3.2.1)
+* **Usage-tracking opt-in (`vendor/freemius-lite`):** the Freemius Lite SDK, [github.com/bPlugins/freemius-lite-sdk](https://github.com/bPlugins/freemius-lite-sdk), version [2.3.5](https://github.com/bPlugins/freemius-lite-sdk/tree/v2.3.5). Its `src` folder holds the source of `vendor/freemius-lite/build`.
 
 To build it yourself, with Node.js 20.19 or later:
 
@@ -317,8 +321,6 @@ To build it yourself, with Node.js 20.19 or later:
 2. In `bpl-tools`, run `npm install --legacy-peer-deps`.
 3. In `b-carousel-block`, run `npm install`, then `npm run build`.
 4. The compiled files are written to `build`.
-
-You can also report bugs and contribute on GitHub.
 
 
 == External services ==
@@ -330,7 +332,7 @@ Loads ready-made carousel patterns into the Template Library in the block editor
 
 * **When:** Only after an administrator connected it, and only when someone who can edit posts (Contributors and above) opens the Template Library, browses, searches or imports a template.
 * **Data sent:** The plugin slug and version, the template type (patterns or pages), category, search keywords, and page number. Your web server makes these requests, so the server receives its IP address. Your site URL is not sent. Template thumbnails load from the same server in your browser without a referrer, so the server sees your IP address and browser but not your site address.
-* **Importing a template:** Your web server downloads the template from the server. If the user can upload files, it also downloads the template's images, only from the template server, and adds them to your Media Library, so the imported carousel shows them from your own site.
+* **Importing a template:** Your web server downloads the template from the server. If the user can upload files, it also downloads the template's images, only from the template server, and adds them to your Media Library. An image that can't be copied, or that is hosted on another site, is replaced with a placeholder bundled with the plugin, so an imported carousel loads no images from other sites.
 * **Usage reporting (separate opt-in):** If you also allowed usage tracking (see below), importing a template or adding or removing a favorite sends the event name, the template ID, and the plugin slug. Nothing is reported if you did not opt in.
 * **Terms of service:** https://bplugins.com/terms-of-service/
 * **Privacy policy:** https://bplugins.com/privacy-policy/
@@ -339,7 +341,9 @@ Loads ready-made carousel patterns into the Template Library in the block editor
 Optional and off by default. After activation an administrator sees an opt-in screen; nothing about your site is sent if they click **Skip**. They can opt out later from the plugin's row on the Plugins screen.
 
 * **When:** Only after an administrator clicks **Allow & Continue** on the opt-in screen. Their browser then sends the opt-in to wp.freemius.com. From then on your web server contacts api.bplugins.com (which passes it on to Freemius, the service bPlugins sells the Pro plugin through): once right after the opt-in, to load the Freemius account that was just created; each time the plugin is activated or deactivated; and when an administrator changes the tracking permissions or opts out from the plugin's row on the Plugins screen.
-* **Data sent:** With the opt-in: the administrator's first and last name and email address, the site's name, site address and admin address, the WordPress, PHP, plugin and SDK versions, an anonymous ID for the site, and whether they allowed marketing emails. Right after the opt-in: the Freemius user ID and its access keys; the account details that come back are stored in the site's database. With each activation: the site address, name and language, the WordPress, PHP, plugin and SDK versions, and the anonymous ID. With each deactivation: the anonymous ID, the site address and the SDK version. With a permissions change or opt-out: the new choices, the site address and the SDK version. Each activation, deactivation, permissions change and opt-out also carries the site's Freemius install ID and its access keys, which identify the site to the service.
+* **Data sent:** With the opt-in: the administrator's first and last name and email address; the site's name, address and language, and an anonymous ID for the site; the WordPress, PHP, plugin and SDK versions; the plugin's Freemius ID, slug and public key; the address in the site's admin that Freemius sends the administrator back to; whether the plugin is the premium version and is active, and whether the site runs on localhost; and two permission choices: diagnostic info on, and the list of your plugins and themes off (the plugin never sends that list). Right after the opt-in: the Freemius user ID and its access keys; the account details that come back are stored in the site's database. With each activation: the site address, name and language, the WordPress, PHP, plugin and SDK versions, and the anonymous ID. With each deactivation: the anonymous ID, the site address and the SDK version. With a permissions change or opt-out: the new choice, the site address and the SDK version. Each activation, deactivation, permissions change and opt-out also carries the site's Freemius install ID and its access keys, which identify the site to the service.
+* **Opting out:** takes effect on your site at once, even if api.bplugins.com cannot be reached. Once diagnostic info is off, activation and deactivation are no longer reported.
+* **Deleting the plugin:** removes the opt-in data the plugin stored on your site, and sends nothing.
 * **Opt-in screen:** it uses only images bundled with the plugin, so opening it contacts no other site.
 * **Terms of service:** https://bplugins.com/terms-of-service/ and https://freemius.com/terms/
 * **Privacy policy:** https://bplugins.com/privacy-policy/ and https://freemius.com/privacy/
@@ -361,7 +365,7 @@ Processes the purchase when you buy the Pro plugin. The buy buttons on the **Pri
 * **Privacy policy:** https://freemius.com/privacy/
 
 = Demo site (bblockswp.com) =
-The **Demos** page of the plugin's dashboard links to demo carousels. The dashboard itself loads nothing from the demo site; a demo opens on the demo site in a new browser tab.
+The **Demos** page of the plugin's dashboard links to demo carousels. A demo opens on the demo site in a new browser tab.
 
 * **When:** Only when an administrator clicks a demo.
 * **Data sent:** The browser opens the demo page, so the demo site receives the IP address and browser details. Nothing from your site is sent.
@@ -390,7 +394,7 @@ This plugin bundles the following third-party JavaScript/PHP libraries.
 * **License:** MIT – [https://github.com/nolimits4web/swiper/blob/master/LICENSE](https://github.com/nolimits4web/swiper/blob/master/LICENSE)
 * **Purpose:** Modern touch slider that powers the carousel, compiled into `build/index.js` (editor) and `build/view.js` (front end, loaded only on pages that show the block).
 
-= Freemius Lite SDK 2.3.2 =
+= Freemius Lite SDK 2.3.5 =
 * **Source:** [https://bplugins.com/](https://bplugins.com/)
 * **GitHub:** [https://github.com/bPlugins/freemius-lite-sdk](https://github.com/bPlugins/freemius-lite-sdk)
 * **License:** GPL-2.0-or-later – [https://www.gnu.org/licenses/gpl-2.0.html](https://www.gnu.org/licenses/gpl-2.0.html)
@@ -400,10 +404,14 @@ This plugin bundles the following third-party JavaScript/PHP libraries.
 These are compiled into the JavaScript in `build/`. Their readable source is in `node_modules` after the build steps under Source Code.
 
 * **React Router (react-router-dom) 7.18:** Page navigation inside the plugin's dashboard, compiled into `build/admin/dashboard.js`. MIT. https://github.com/remix-run/react-router
-* **Immer 11.2.14:** Updates nested block settings in the editor, compiled into `build/index.js`. MIT. https://github.com/immerjs/immer
+* **Immer 11.2:** Updates nested block settings in the editor, compiled into `build/index.js`. MIT. https://github.com/immerjs/immer
 * **dnd kit (core 6.3.1, sortable 10.0.0, modifiers 9.0.0, utilities 3.2.2):** Drag-and-drop sorting in the editor controls. MIT. https://github.com/clauderic/dnd-kit
+* **Icons:** some from Font Awesome Free, CC BY 4.0. https://fontawesome.com
 
 = bpl-tools =
 * Source / GitHub: https://github.com/bPlugins/bpl-tools
 * License: GPL-2.0-or-later – https://www.gnu.org/licenses/gpl-2.0.html
 * Purpose: Shared library of the admin dashboard components, the Template Library and the block editor controls. In this plugin it makes no requests of its own; the Template Library, the dashboard's links and Google Fonts are listed under External services.
+
+= Bundled photos =
+CC0, https://wordpress.org/photos/ IDs 39369ebac8, 9046af1df1, 8836a283b7, 85367c5c45, 4386a96dbc.

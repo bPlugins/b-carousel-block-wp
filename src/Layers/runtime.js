@@ -8,6 +8,8 @@ import './layers.scss';
  * The Outline style is plain CSS in layers.scss.
  */
 
+const blockSelector = '.wp-block-bicb-carousel';
+
 const navigate = (swiper, el) => {
 	const action = el.getAttribute('data-bicb-action');
 
@@ -27,6 +29,11 @@ const initActions = swiper => {
 	const { el: root } = swiper;
 
 	const getActionEl = target => {
+		// Clicks inside a nested carousel are its own
+		if (target?.closest?.(blockSelector) !== root.closest(blockSelector)) {
+			return null;
+		}
+
 		const el = target?.closest?.('[data-bicb-action]');
 
 		return el && root.contains(el) ? el : null;

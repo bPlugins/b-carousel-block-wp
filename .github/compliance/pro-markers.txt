@@ -16,3 +16,39 @@ post_type=bicb
 # Layouts and layers only Pro has: Masonry rows and the overlay layer
 \bbicbMasonry
 \bbicbOverlay
+
+# Pagination and arrows only Pro has. The wrapper classes are listed with and without the bicb prefix.
+# Numbers, tabs and thumbnails, with the tab styles, subtitles and thumbnail cards
+[pP]agType(Numbers|Tabs|Thumbs)\b
+[pP]agTabs(Pill|Outline|Numbered)\b
+\bbicbSliderPagination(Number|Tab|Thumb)
+--bicb-(thumb|pag-num)-
+\btabsS(tyle|ubtitle)\b
+# The second pagination
+\bbicbSliderPagination2\b
+[pP]ag2(Type|Pos|Align|Dir|Outside|Scroll|Tabs|Autoplay)
+[hH]asPag2\b
+\bpagination2Ref\b
+# Text arrows, and custom and between-the-arrows positions
+\bbicbSliderNavText\b
+[nN]avStyleText\b
+[nN]avPosCustom\b
+[pP]agPos(Custom|WithNavigation)\b
+["']with-navigation["']
+# Dynamic bullets. Swiper's own default (dynamicBullets: false) and the saved default in block.json are fine
+\bdynamicBullets\s*:\s*(?!false\b|!1)
+# Autoplay progress
+[pP]agAutoplayProgress\b
+--bicb-progress\b
+\bonAutoplayTimeLeft\b
+# Counter roll
+\bbicbPagRoll
+\bbicbSliderPagination(Roll|Src|Current|Fraction)\b
+\banimateNumbers\b
+# Accent colour, active scale and active fill
+--bicb-accent\b
+\buseAccent\b
+\bactiveScale\b
+--bicb-pag-active-bg\b
+# Swiper's effects that only Pro uses (.swiper-cube-shadow is in Swiper's core stylesheet)
+\.swiper-(cube|coverflow|flip|cards)(?![\w-])

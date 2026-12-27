@@ -10,3 +10,9 @@
 }
 
 @import '../../../bpl-tools/Admin/style.scss';
+
+// The Welcome page draws its link icons as outlines; the trend-up icon of "Upgrade to Pro" is a filled shape
+#bicbDashboard .ghostBtn svg:first-child {
+	fill: currentColor;
+	stroke: none;
+}

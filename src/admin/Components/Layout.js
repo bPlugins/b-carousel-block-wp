@@ -2,7 +2,7 @@ import { __ } from '@wordpress/i18n';
 import { Outlet, Link, useLocation } from 'react-router-dom';
 
 // The free variant: the header's buttons need no plan flag
-import Header from '../../../../bpl-tools/Admin/Header/Free';
+import Header from '../../../../bpl-tools/Admin/Header';
 
 const navigation = [
 	{ name: __('Welcome', 'b-carousel-block'), href: '/welcome' },
