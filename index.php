@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Carousel Block
  * Description: Create stunning responsive carousels effortlessly.
- * Version: 1.3.0
+ * Version: 1.3.1
  * Author: bPlugins
  * Author URI: https://bplugins.com
  * Plugin URI: https://bplugins.com/products/b-carousel-block/
@@ -50,7 +50,7 @@ if ( function_exists( 'bicb_fs' ) || $bicb_pro_is_active() ) {
 		);
 	} );
 }else{
-	define( 'BICB_VERSION', '1.3.0' );
+	define( 'BICB_VERSION', '1.3.1' );
 	define( 'BICB_DIR_URL', plugin_dir_url( __FILE__ ) );
 	define( 'BICB_DIR_PATH', plugin_dir_path( __FILE__ ) );
 
@@ -257,7 +257,7 @@ if ( function_exists( 'bicb_fs' ) || $bicb_pro_is_active() ) {
 						'uninstallNonce' => wp_create_nonce( 'bicbSaveUninstallOption' ),
 						'googleFonts' => \BICB\Options::googleFonts(),
 						'googleFontsNonce' => wp_create_nonce( 'bicbSaveGoogleFonts' )
-					] ) ); ?>'
+					], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT ) ); ?>'
 				></div>
 			<?php }
 		}

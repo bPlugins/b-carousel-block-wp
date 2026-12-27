@@ -11,11 +11,11 @@ export const useDevice = () => useSelect(select => select('core/editor')?.getDev
 /**
  * Label row with the Device switcher, for controls that edit { desktop, tablet, mobile } values.
  *
- * @props className (optional): 'mt20' (String)
+ * @props className (optional): 'bPlMT20' (String)
  * @props children (required): Label text (Node)
  */
-const DeviceLabel = ({ className = 'mt20', children }) => <PanelRow className={className}>
-	<Label className='mb5'>{children}</Label>
+const DeviceLabel = ({ className = 'bPlMT20', children }) => <PanelRow className={className}>
+	<Label className='bPlMB5'>{children}</Label>
 	<Device />
 </PanelRow>;
 export default DeviceLabel;

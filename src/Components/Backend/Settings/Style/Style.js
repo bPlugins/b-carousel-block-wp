@@ -41,22 +41,22 @@ const Style = ({ attributes, setAttributes, updateOptions }) => {
 			<DeviceLabel>{__('Padding:', 'b-carousel-block')}</DeviceLabel>
 			<SpaceControl label={null} value={getDeviceValue(padding, device)} onChange={val => setAttributes({ padding: setDeviceValue(padding, device, val) })} defaults={{ vertical: '10px', horizontal: '10px' }} />
 
-			<BorderBoxControl className='mt20' label={__('Border:', 'b-carousel-block')} value={border} onChange={val => setAttributes({ border: val })} />
+			<BorderBoxControl className='bPlMT20' label={__('Border:', 'b-carousel-block')} value={border} onChange={val => setAttributes({ border: val })} />
 
-			<BoxControl className='mt20' label={__('Radius:', 'b-carousel-block')} values={radius} onChange={val => setAttributes({ radius: val })} />
+			<BoxControl className='bPlMT20' label={__('Radius:', 'b-carousel-block')} values={radius} onChange={val => setAttributes({ radius: val })} />
 		</PanelBody>
 
 
 		{isPrevNext && <PanelBody title={__('Navigation', 'b-carousel-block')} {...panelBodyIF}>
 			<UnitControl label={__('Button Size:', 'b-carousel-block')} labelPosition='left' value={navigation.size} onChange={val => updateOptions('navigation', val, 'size')} units={[pxUnit(), emUnit()]} />
 
-			<UnitControl className='mt10' label={__('Icon Size:', 'b-carousel-block')} labelPosition='left' value={navigation.iconSize} onChange={val => updateOptions('navigation', val, 'iconSize')} units={[pxUnit(), perUnit(), emUnit()]} />
+			<UnitControl className='bPlMT10' label={__('Icon Size:', 'b-carousel-block')} labelPosition='left' value={navigation.iconSize} onChange={val => updateOptions('navigation', val, 'iconSize')} units={[pxUnit(), perUnit(), emUnit()]} />
 
 			<NavColors label={__('Colors:', 'b-carousel-block')} value={navigation.colors} defaults={navDefaults.colors} onChange={(key, val) => updateOptions('navigation', val, 'colors', key)} />
 
 			<NavColors label={__('Hover Colors:', 'b-carousel-block')} value={navigation.hoverColors} defaults={navDefaults.hoverColors} onChange={(key, val) => updateOptions('navigation', val, 'hoverColors', key)} />
 
-			{['circle', 'square'].includes(navigation.style) && <UnitControl className='mt10' label={__('Border Width:', 'b-carousel-block')} labelPosition='left' value={navigation.borderWidth || '1px'} onChange={val => updateOptions('navigation', val, 'borderWidth')} units={[pxUnit(1)]} />}
+			{['circle', 'square'].includes(navigation.style) && <UnitControl className='bPlMT10' label={__('Border Width:', 'b-carousel-block')} labelPosition='left' value={navigation.borderWidth || '1px'} onChange={val => updateOptions('navigation', val, 'borderWidth')} units={[pxUnit(1)]} />}
 
 			{/* Empty keys follow the shared colours above, so Next can be filled while Prev stays outlined */}
 			<NavColors label={__('Next Arrow Colors:', 'b-carousel-block')} value={navigation.nextColors} onChange={(key, val) => updateOptions('navigation', val, 'nextColors', key)} />
@@ -83,7 +83,7 @@ const Style = ({ attributes, setAttributes, updateOptions }) => {
 		{'image' === source && 'none' !== display && <PanelBody title={__('Caption', 'b-carousel-block')} {...panelBodyIF}>
 			<Typography value={typo} onChange={val => setAttributes({ caption: { ...caption, typo: val } })} defaults={{ fontSize: { desktop: 16, tablet: 15, mobile: 15 } }} />
 
-			<Background className='mt15' label={__('Overlay:', 'b-carousel-block')} value={overlay} onChange={val => setAttributes({ caption: { ...caption, overlay: val } })} isImage={false} />
+			<Background className='bPlMT15' label={__('Overlay:', 'b-carousel-block')} value={overlay} onChange={val => setAttributes({ caption: { ...caption, overlay: val } })} isImage={false} />
 
 			<ColorsControl value={colors} onChange={val => setAttributes({ caption: { ...caption, colors: val } })} defaults={{ color: '#fff', bg: '#0000' }} />
 

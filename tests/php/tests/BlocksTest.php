@@ -25,13 +25,13 @@ class BlocksTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * Reads the data-attributes JSON, printed with single quotes.
+	 * Reads the bicb-attributes JSON, printed with single quotes.
 	 *
 	 * @param string $html HTML.
 	 * @return array
 	 */
 	private function attributes( $html ) {
-		$this->assertSame( 1, preg_match( "/data-attributes='([^']*)'/", $html, $m ), 'data-attributes is printed' );
+		$this->assertSame( 1, preg_match( "/bicb-attributes='([^']*)'/", $html, $m ), 'bicb-attributes is printed' );
 		$attributes = json_decode( html_entity_decode( $m[1], ENT_QUOTES ), true );
 		$this->assertIsArray( $attributes );
 		return $attributes;
@@ -98,10 +98,30 @@ class BlocksTest extends WP_UnitTestCase {
 
 		$this->assertStringNotContainsString( '<script', $html );
 		$this->assertStringNotContainsString( 'href=', $html, 'No link is printed server-side; the view script sanitizes it' );
-		$this->assertSame( 1, substr_count( $html, "data-attributes='" ) );
+		$this->assertSame( 1, substr_count( $html, "bicb-attributes='" ) );
 
 		$attributes = $this->attributes( $html );
 		$this->assertSame( $title, $attributes['carousels'][0]['title'], 'The value survives as data, not markup' );
+	}
+
+	/**
+	 * A carousel inside a slide: WordPress does not clean its blocks on save, so render.php does.
+	 */
+	public function test_nested_carousel_content_is_cleaned() {
+		$evil  = '<!-- wp:html --><img src="x" onerror="alert(1)">Kept<!-- /wp:html -->';
+		$inner = '<!-- wp:bicb/carousel ' . serialize_block_attributes( [ 'source' => 'blocks', 'carousels' => [ [ 'content' => $evil ] ] ] ) . ' /-->';
+		$outer = $this->attributes( $this->render( [ 'source' => 'blocks', 'carousels' => [ [ 'content' => $inner ] ] ] ) );
+		$html  = $this->attributes( $outer['carousels'][0]['contentHtml'] )['carousels'][0]['contentHtml'];
+
+		$this->assertStringContainsString( 'Kept', $html );
+		$this->assertStringNotContainsString( 'onerror', $html );
+	}
+
+	/**
+	 * The view script trusts bicb-attributes, so HTML typed by an author without unfiltered_html must not be able to carry it.
+	 */
+	public function test_authors_cannot_type_the_attribute() {
+		$this->assertStringNotContainsString( 'bicb-attributes', wp_kses_post( '<div class="wp-block-bicb-carousel" bicb-attributes="{}">x</div>' ) );
 	}
 
 	/**

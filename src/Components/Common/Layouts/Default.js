@@ -9,6 +9,7 @@ import { initLayers } from '../../../Layers/runtime';
 import { hasImageAnimation } from '../../../ImageAnimation';
 import { prefix } from '../../../utils/data';
 import { getFreeCarouselOptions } from '../../../utils/functions';
+import { pairClasses } from '../../../utils/classNames';
 import { getDeviceValues } from '../responsive';
 import { initCreativeDepth } from '../creativeDepth';
 
@@ -45,7 +46,7 @@ const watchReducedMotion = (swiper, { autoplay, speed }) => {
 	swiper.on('destroy', () => query.removeEventListener?.('change', apply));
 };
 
-const Default =({ attributes, initialSlide = 0, isBackend = false, device, emptyText = '' }) => {
+const Default =({ attributes, initialSlide = 0, isBackend = false, device, emptyText = '', isNested = false }) => {
 	const { source, carousels, carouselOptions, isPage, isPrevNext } = attributes;
 	const { columns, columnGap, isLoop, allowTouchMove = true, speed, autoplayOptions, effect, keyboard = {}, navigation, pagination } = getFreeCarouselOptions(carouselOptions);
 	const { enabled: isAutoplay, delay = 1.5 } = autoplayOptions || {};
@@ -70,18 +71,17 @@ const Default =({ attributes, initialSlide = 0, isBackend = false, device, empty
 	const breakpoints = gaps.isDevice ? { 641: { slidesPerView: getColumns('tablet'), spaceBetween: toGap(gaps.tablet) }, 1025: { slidesPerView: getColumns('desktop'), spaceBetween: toGap(gaps.desktop) } } : { 641: { slidesPerView: getColumns('tablet') }, 1025: { slidesPerView: getColumns('desktop') } };
 	const spaceBetween = !gaps.isDevice ? columnGap : toGap(isBackend && device ? (gaps[device] ?? gaps.desktop) : gaps.mobile);
 
-	// The arrow labels are their accessible names here (the text arrow style that shows them is a Premium value)
+	// The arrow labels are their accessible names
 	const { prev: prevLabel, next: nextLabel } = navigation.labels || {};
 	const labels = { ...(prevLabel ? { prevAria: prevLabel } : {}), ...(nextLabel ? { nextAria: nextLabel } : {}) };
 
-	// On the frontend an Image item with no picture yet would be a blank slide; drop it but keep each item's own index (carouselItem{index}, per-item CSS)
+	// On the frontend an Image item with no picture yet would be a blank slide; drop it but keep each item's own index (bicbCarouselItem{index}, per-item CSS)
 	const slides = (carousels || []).map((carousel, index) => ({ carousel, index })).filter(({ carousel }) => isBackend || 'blocks' === source || carousel?.image?.url);
 	const items = slides.map(({ carousel }) => carousel);
 	// Swiper's loop needs more slides than fit in one view, or it warns and skips; with too few items the carousel simply doesn't loop
 	const isLoopable = isLoop && slides.length > Math.max(getColumns('desktop'), getColumns('tablet'), getColumns('mobile'));
 
-	const { wrapperClass, swiperProps, controls, remountKey } = useSwiperControls({ navigation, pagination, isNavigation: isPrevNext, isPagination: isPage, items, autoplay, labels });
-
+	const { wrapperClass, swiperProps, controls, remountKey } = useSwiperControls({ navigation, pagination, isNavigation: isPrevNext, isPagination: isPage, items, labels });
 
 	// Swiper mutates the control elements, so the whole wrapper remounts when the controls' structure changes
 	return <div key={remountKey} className={wrapperClass}>
@@ -90,15 +90,16 @@ const Default =({ attributes, initialSlide = 0, isBackend = false, device, empty
 
 		<Swiper
 			{...swiperProps}
-			className={`${prefix} default`}
+			className={pairClasses([prefix, 'default'])}
 			direction='horizontal'
 			initialSlide={initialSlide}
 			// Same widths as the tabBreakpoint/mobileBreakpoint CSS. In the editor Swiper measures the parent window, so the preview device picks the columns instead
 			slidesPerView={getColumns(isBackend && device ? device : 'mobile')}
 			breakpoints={isBackend && device ? undefined : breakpoints}
 			spaceBetween={spaceBetween}
-			modules={[...modules, ...(swiperProps?.modules || [])]} // Keep any module the controls layer needs
+			modules={modules}
 			loop={isLoopable}
+			nested={isNested} // A drag in a carousel inside a slide moves that carousel only
 			allowTouchMove={isBackend ? false : allowTouchMove}
 			// Arrow keys change slides (frontend only: in the editor they must keep moving the caret and the block selection)
 			keyboard={!isBackend && keyboard.enabled ? { enabled: true, onlyInViewport: false !== keyboard.onlyInViewport } : false}
@@ -131,7 +132,7 @@ const Default =({ attributes, initialSlide = 0, isBackend = false, device, empty
 			}}
 		>
 			{slides.map(({ carousel, index }) => <SwiperSlide key={index}>
-				<Slide {...{ attributes, carousel, index, isBackend, emptyText }} />
+				<Slide {...{ attributes, carousel, index, isBackend, device, emptyText }} />
 			</SwiperSlide>)}
 		</Swiper>
 

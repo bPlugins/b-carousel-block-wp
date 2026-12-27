@@ -27,7 +27,12 @@ module.exports = {
 	...defaultConfig,
 	resolve: {
 		...defaultConfig.resolve,
-		alias: { ...defaultConfig.resolve?.alias, ...swiperAlias }
+		alias: {
+			...defaultConfig.resolve?.alias,
+			...swiperAlias,
+			// One copy: bpl-tools has its own node_modules, which would add a second Immer
+			immer: path.join(__dirname, 'node_modules', 'immer')
+		}
 	},
 	entry: {
 		...defaultConfig.entry(),
@@ -38,5 +43,17 @@ module.exports = {
 		...plugins,
 		new ESLintPlugin()
 	],
+	module: {
+		...defaultConfig.module,
+		rules: [
+			...defaultConfig.module.rules,
+			// The plugin shows a trend-up icon, not the bpl-tools crown, on its Pro notices and buttons, and no padlock
+			{
+				test: /bpl-tools[\\/]((Admin[\\/])?utils[\\/]icons|TemplateLibrary[\\/]Components[\\/]Consent)\.js$/,
+				enforce: 'pre',
+				use: [path.resolve(__dirname, 'src/build-tools/icons-loader.js')]
+			}
+		]
+	},
 	optimization: {}
 };

@@ -15,6 +15,10 @@ const styleId = 'bicbAnimationCSS';
 // Everything a state change can restart
 const animatedSelector = '[data-bicb-in]';
 
+// A carousel inside the slide runs its own animations: skip what is in it, but not its wrapper, which belongs to this slide
+const blockSelector = '.wp-block-bicb-carousel';
+const isOwn = (root, el) => (el.parentElement?.closest(blockSelector) || null) === root.closest(blockSelector);
+
 const isReducedMotion = win => !!win?.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
 // The stylesheet goes into the document that holds the carousel: the page, or the editor canvas iframe
@@ -31,7 +35,7 @@ const injectCSS = doc => {
 
 // The same keyframe can play again (a slide coming back, or a replay), so drop every animation, flush styles once and let the new state's rules start them fresh
 const restart = root => {
-	const els = [root, ...root.querySelectorAll(animatedSelector)];
+	const els = [root, ...Array.from(root.querySelectorAll(animatedSelector)).filter(el => isOwn(root, el))];
 
 	els.forEach(el => el.style.setProperty('animation-name', 'none'));
 	void root.offsetWidth; // eslint-disable-line no-void -- Forces the style flush that restarts the animations

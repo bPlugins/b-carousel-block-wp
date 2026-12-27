@@ -12,10 +12,12 @@ require_once BICB_DIR_PATH . '/includes/Templates/Image.php';
  *
  * The templates come from the bPlugins template server (see "External services" in readme.txt).
  * Nothing is requested from it until an administrator has connected the library on this site,
- * and the requests carry no site URL.
+ * and the requests carry no site URL. Its answers are never stored or passed on as they came: only
+ * the fields the library reads are kept, each cleaned for its type.
  */
 class Templates {
-	// The connection and the favorites are kept in bicbOptions (\BICB\Options): templateConsent and favoriteTemplates.
+	// The connection is kept in bicbOptions (\BICB\Options): templateConsent. Favorites are kept per user; favoriteTemplates
+	// in bicbOptions holds the list earlier versions shared between all users.
 
 	/**
 	 * This plugin's slug in the template library.
@@ -26,6 +28,27 @@ class Templates {
 	 * How long the category list and the counts are kept, in seconds (12 hours).
 	 */
 	const CACHE_TTL = 43200;
+
+	/**
+	 * Format of the cached lists. Raise it when what is stored changes: a cached list of another
+	 * version, or of none (up to 1.3.0), is ignored and fetched again.
+	 */
+	const CACHE_VERSION = 2;
+
+	/**
+	 * User meta that holds a user's favorite templates.
+	 */
+	const FAVORITES_META = 'bicbFavoriteTemplates';
+
+	/**
+	 * Most favorites kept per tab.
+	 */
+	const MAX_FAVORITES = 500;
+
+	/**
+	 * Largest API answer that is read, in bytes (20 MB). A longer one is cut off, which makes it invalid JSON.
+	 */
+	const MAX_RESPONSE_BYTES = 20971520;
 
 	/**
 	 * Registers the AJAX handlers.
@@ -71,34 +94,39 @@ class Templates {
 		$typeFilter = $type . '-category';
 		$cacheKey = 'bicb_templates_main_' . $type;
 
-		$body = get_transient( $cacheKey );
+		$main = self::get_cached( $cacheKey );
 
-		if ( ! is_object( $body ) ) {
+		if ( null === $main ) {
 			$body = self::request( "taxonomy/taxonomies/plugin,type,{$typeFilter}" );
+			$pluginCategories = $body ? $this->get_plugin_categories( $type ) : null;
 
-			// Filter categories to only include those that have templates for this plugin
-			if ( $body && isset( $body->{$typeFilter} ) && is_array( $body->{$typeFilter} ) ) {
-				$categoryFilter = $this->get_plugin_categories( $type );
-				$body->{$typeFilter} = array_values( array_filter( $body->{$typeFilter}, function( $cat ) use ( $categoryFilter ) {
-					return isset( $cat->name ) && in_array( $cat->name, $categoryFilter, true );
-				} ) );
-			}
-
-			if ( ! $body ) {
+			// Nothing is cached unless both answers are complete.
+			if ( null === $pluginCategories || ! isset( $body->{$typeFilter} ) || ! is_array( $body->{$typeFilter} ) ) {
 				wp_send_json_error( __( 'Could not load the templates.', 'b-carousel-block' ) );
 			}
 
-			set_transient( $cacheKey, $body, self::CACHE_TTL );
+			$main = [ $typeFilter => [] ];
+
+			foreach ( $body->{$typeFilter} as $category ) {
+				$category = self::sanitize_category( $category );
+
+				// Only categories that have templates for this plugin
+				if ( $category && in_array( $category['name'], $pluginCategories, true ) ) {
+					$main[ $typeFilter ][] = $category;
+				}
+			}
+
+			self::set_cached( $cacheKey, $main );
 		}
 
-		wp_send_json_success( $body );
+		wp_send_json_success( $main );
 	}
 
 	/**
 	 * Fetches this plugin's template categories from the library API.
 	 *
 	 * @param string $type patterns or pages.
-	 * @return array
+	 * @return string[]|null Category slugs, or null when they could not be loaded.
 	 */
 	private function get_plugin_categories( $type ) {
 		$body = self::request( 'blocks', [
@@ -109,18 +137,16 @@ class Templates {
 			'fields'	=> 'category',
 		] );
 
-		if ( ! $body || ! isset( $body->patterns ) || ! is_array( $body->patterns ) ) {
-			return [];
+		if ( ! self::has_templates( $body ) ) {
+			return null;
 		}
 
 		$categories = [];
 		foreach ( $body->patterns as $pattern ) {
-			if ( isset( $pattern->category ) && is_array( $pattern->category ) ) {
-				$categories = array_merge( $categories, $pattern->category );
-			}
+			$categories = array_merge( $categories, self::sanitize_slugs( $pattern->category ?? [] ) );
 		}
 
-		return array_unique( $categories );
+		return array_values( array_unique( $categories ) );
 	}
 
 	/**
@@ -156,31 +182,45 @@ class Templates {
 			'plugin'	=> self::PLUGIN,
 			'category'	=> $category,
 			'keywords'	=> $search,
-			'fields'	=> 'ID,category,keywords,original_content,thumbnail,title,type,url,preview_url',
+			'fields'	=> 'ID,category,keywords,original_content,thumbnail,title,preview_url',
 		] );
 
-		if ( null === $body ) {
+		if ( ! self::has_templates( $body ) ) {
 			wp_send_json_error( __( 'Could not load the templates.', 'b-carousel-block' ) );
 		}
 
-		// A template tagged "pro" is built with options that only exist in the separate Pro plugin,
-		// so this plugin lists it (title, thumbnail, demo link) and never passes its markup on.
-		if ( isset( $body->patterns ) && is_array( $body->patterns ) ) {
-			foreach ( $body->patterns as $template ) {
-				if ( self::is_pro_template( $template ) ) {
-					unset( $template->original_content );
-				}
+		$templates = [];
+
+		foreach ( $body->patterns as $template ) {
+			$template = self::sanitize_template( $template );
+
+			if ( ! $template ) {
+				continue;
 			}
+
+			// A template tagged "pro" is built with options that only exist in the separate Pro plugin,
+			// so this plugin lists it (title, thumbnail, demo link) and never passes its markup on.
+			if ( self::is_pro_template( $template ) ) {
+				unset( $template->original_content );
+			}
+
+			$templates[] = $template;
 		}
 
-		wp_send_json_success( $body );
+		wp_send_json_success( [
+			'count'		=> self::sanitize_number( $body->count ?? 0 ),
+			'patterns'	=> $templates,
+		] );
 	}
 
 	/**
-	 * Imports a template. The markup is never read from the request: the editor sends the
-	 * template's ID, and when the user may upload files the template is fetched from the library
-	 * here and its images are copied into the media library. Otherwise the answer carries no
-	 * markup and the editor inserts the copy it already holds.
+	 * Imports a template: sends its markup with every image on this site. The markup is never read
+	 * from the request: the editor sends the template's ID and the template is fetched from the
+	 * library here. When the user may upload files its images are copied into the media library; an
+	 * image that is not copied is replaced with a bundled placeholder.
+	 *
+	 * An empty answer would make the editor insert the copy it holds, which has the remote images,
+	 * so a template that can't be prepared is answered with an error.
 	 *
 	 * @return void
 	 */
@@ -204,29 +244,28 @@ class Templates {
 			wp_send_json_error( __( 'Invalid Request', 'b-carousel-block' ) );
 		}
 
+		$template = self::find_template( $pattern_id, self::sanitize_type( sanitize_key( wp_unslash( $_POST['type'] ?? 'patterns' ) ) ) );
+
+		if ( $template && self::is_pro_template( $template ) && ! self::pro_templates_allowed() ) {
+			wp_send_json_error( __( 'This template cannot be imported here.', 'b-carousel-block' ) );
+		}
+
 		$markup = '';
 
-		// Sideloading copies the template's images into the media library, so it is limited to
-		// users who may upload. Everyone else gets the template with its original image URLs.
-		if ( current_user_can( 'upload_files' ) ) {
-			$template = self::find_template( $pattern_id, self::sanitize_type( sanitize_key( wp_unslash( $_POST['type'] ?? 'patterns' ) ) ) );
-
-			if ( $template && self::is_pro_template( $template ) && ! self::pro_templates_allowed() ) {
-				wp_send_json_error( __( 'This template cannot be imported here.', 'b-carousel-block' ) );
+		if ( $template ) {
+			try {
+				$markup = Image::instance()->maybe_import_images( $template->original_content, self::image_hosts(), current_user_can( 'upload_files' ) );
+			} catch ( \Throwable $th ) {
+				$markup = '';
 			}
+		}
 
-			if ( $template && ! empty( $template->original_content ) && is_string( $template->original_content ) ) {
-				try {
-					$markup = Image::instance()->maybe_import_images( $template->original_content, self::image_hosts() );
-				} catch ( \Throwable $th ) {
-					$markup = $template->original_content;
-				}
-			}
+		if ( '' === $markup ) {
+			wp_send_json_error( __( 'Could not load the templates.', 'b-carousel-block' ) );
 		}
 
 		$this->track_event( 'download', $pattern_id );
 
-		// An empty answer makes the editor insert its own copy of the template.
 		wp_send_json_success( $markup );
 	}
 
@@ -251,9 +290,9 @@ class Templates {
 		$type = self::sanitize_type( sanitize_key( wp_unslash( $_POST['type'] ?? 'patterns' ) ) );
 		$cacheKey = 'bicb_templates_counts_' . $type;
 
-		$counts = get_transient( $cacheKey );
+		$counts = self::get_cached( $cacheKey );
 
-		if ( is_array( $counts ) ) {
+		if ( null !== $counts ) {
 			wp_send_json_success( $counts );
 		}
 
@@ -267,7 +306,7 @@ class Templates {
 			'fields'	=> 'ID,category',
 		] );
 
-		if ( null === $body ) {
+		if ( ! self::has_templates( $body ) ) {
 			wp_send_json_error( __( 'Failed to fetch templates', 'b-carousel-block' ) );
 		}
 
@@ -279,10 +318,13 @@ class Templates {
 			'categories' => []
 		];
 
-		$templates = isset( $body->patterns ) && is_array( $body->patterns ) ? $body->patterns : [];
+		foreach ( $body->patterns as $template ) {
+			if ( ! self::sanitize_number( $template->ID ?? 0 ) ) {
+				continue;
+			}
 
-		foreach ( $templates as $template ) {
-			$proTemplate = self::is_pro_template( $template );
+			$categories = self::sanitize_slugs( $template->category ?? [] );
+			$proTemplate = in_array( 'pro', $categories, true );
 
 			// Count in all
 			$counts['all']++;
@@ -293,37 +335,31 @@ class Templates {
 			}
 
 			// Count per category
-			if ( isset( $template->category ) && is_array( $template->category ) ) {
-				foreach ( $template->category as $cat ) {
-					if ( ! is_string( $cat ) || 'free' === $cat || 'pro' === $cat ) {
-						continue;
-					}
-
-					if ( ! isset( $counts['categories'][$cat] ) ) {
-						$counts['categories'][$cat] = [
-							'total' => 0,
-							'free' => 0,
-							'pro' => 0
-						];
-					}
-					$counts['categories'][$cat]['total']++;
-					if ( $proTemplate ) {
-						$counts['categories'][$cat]['pro']++;
-					} else {
-						$counts['categories'][$cat]['free']++;
-					}
+			foreach ( $categories as $cat ) {
+				if ( 'free' === $cat || 'pro' === $cat ) {
+					continue;
 				}
+
+				if ( ! isset( $counts['categories'][$cat] ) ) {
+					$counts['categories'][$cat] = [
+						'total' => 0,
+						'free' => 0,
+						'pro' => 0
+					];
+				}
+				$counts['categories'][$cat]['total']++;
+				$counts['categories'][$cat][ $proTemplate ? 'pro' : 'free' ]++;
 			}
 		}
 
-		set_transient( $cacheKey, $counts, self::CACHE_TTL );
+		self::set_cached( $cacheKey, $counts );
 
 		wp_send_json_success( $counts );
 	}
 
 	/**
-	 * Reads or updates the favourite templates. The option name is fixed: the posted `prefix`
-	 * the library sends along is ignored.
+	 * Reads or updates the current user's favourite templates. The posted `prefix` the library
+	 * sends along is ignored.
 	 *
 	 * @return void
 	 */
@@ -338,38 +374,65 @@ class Templates {
 			wp_send_json_error( __( 'Insufficient Permissions', 'b-carousel-block' ) );
 		}
 
-		$empty = [ 'patterns' => [], 'pages' => [] ];
+		$favorites = self::get_favorites();
 
 		// Save when a favorites payload is posted, then return the current state
 		if ( isset( $_POST['favorites'] ) ) {
-			$before = \BICB\Options::getOptions()['favoriteTemplates'];
+			$before = $favorites;
 
-			// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- a JSON string, and every decoded value is hard-cast through absint() below.
-			$raw = json_decode( wp_unslash( $_POST['favorites'] ), true );
-			$raw = is_array( $raw ) ? $raw : [];
+			// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- a JSON string, and every decoded value is cast to a positive integer in sanitize_favorites().
+			$raw = wp_unslash( $_POST['favorites'] );
+			$favorites = self::sanitize_favorites( is_string( $raw ) ? json_decode( $raw, true ) : [] );
 
-			$favorites = [
-				'patterns'	=> array_values( array_unique( array_map( 'absint', (array) ( $raw['patterns'] ?? [] ) ) ) ),
-				'pages'		=> array_values( array_unique( array_map( 'absint', (array) ( $raw['pages'] ?? [] ) ) ) ),
-			];
-
-			\BICB\Options::updateOptions( [ 'favoriteTemplates' => $favorites ] );
+			update_user_meta( get_current_user_id(), self::FAVORITES_META, $favorites );
 
 			// Tell the pattern library which templates were added or removed.
 			foreach ( [ 'patterns', 'pages' ] as $favType ) {
-				$was = array_map( 'absint', (array) ( $before[ $favType ] ?? [] ) );
-
-				foreach ( array_diff( $favorites[ $favType ], $was ) as $id ) {
+				foreach ( array_diff( $favorites[ $favType ], $before[ $favType ] ) as $id ) {
 					$this->track_event( 'favorite', $id );
 				}
 
-				foreach ( array_diff( $was, $favorites[ $favType ] ) as $id ) {
+				foreach ( array_diff( $before[ $favType ], $favorites[ $favType ] ) as $id ) {
 					$this->track_event( 'unfavorite', $id );
 				}
 			}
 		}
 
-		wp_send_json_success( wp_parse_args( (array) \BICB\Options::getOptions()['favoriteTemplates'], $empty ) );
+		wp_send_json_success( $favorites );
+	}
+
+	/**
+	 * The current user's favorite templates. Until they save their own, that is the list earlier
+	 * versions shared between all users, which stays as it is.
+	 *
+	 * @return array Template IDs per tab.
+	 */
+	private static function get_favorites() {
+		$favorites = get_user_meta( get_current_user_id(), self::FAVORITES_META, true );
+
+		if ( ! is_array( $favorites ) ) {
+			$favorites = \BICB\Options::getOptions()['favoriteTemplates'];
+		}
+
+		return self::sanitize_favorites( $favorites );
+	}
+
+	/**
+	 * Template IDs per tab, from any value.
+	 *
+	 * @param mixed $favorites Posted or saved value.
+	 * @return array
+	 */
+	private static function sanitize_favorites( $favorites ) {
+		$clean = [];
+
+		foreach ( [ 'patterns', 'pages' ] as $type ) {
+			$ids = is_array( $favorites ) && is_array( $favorites[ $type ] ?? null ) ? $favorites[ $type ] : [];
+			$ids = array_unique( array_filter( array_map( [ __CLASS__, 'sanitize_number' ], $ids ) ) );
+			$clean[ $type ] = array_slice( array_values( $ids ), 0, self::MAX_FAVORITES );
+		}
+
+		return $clean;
 	}
 
 	/**
@@ -434,13 +497,159 @@ class Templates {
 	}
 
 	/**
+	 * Reads a cached list, if it was stored in the current format.
+	 *
+	 * @param string $key Transient name.
+	 * @return array|null
+	 */
+	private static function get_cached( $key ) {
+		$cached = get_transient( $key );
+
+		if ( ! is_array( $cached ) || self::CACHE_VERSION !== ( $cached['version'] ?? 0 ) ) {
+			return null;
+		}
+
+		unset( $cached['version'] );
+
+		return $cached;
+	}
+
+	/**
+	 * Caches a list built from sanitized values.
+	 *
+	 * @param string $key  Transient name.
+	 * @param array  $list List to store.
+	 * @return void
+	 */
+	private static function set_cached( $key, $list ) {
+		set_transient( $key, array_merge( $list, [ 'version' => self::CACHE_VERSION ] ), self::CACHE_TTL );
+	}
+
+	/**
+	 * Whether an API answer holds a list of templates (it may be empty).
+	 *
+	 * @param object|null $body Decoded answer.
+	 * @return bool
+	 */
+	private static function has_templates( $body ) {
+		return isset( $body->patterns ) && is_array( $body->patterns );
+	}
+
+	/**
+	 * A whole number of zero or more, from any value.
+	 *
+	 * @param mixed $value Value.
+	 * @return int
+	 */
+	private static function sanitize_number( $value ) {
+		return is_numeric( $value ) ? absint( $value ) : 0;
+	}
+
+	/**
+	 * A line of plain text, from any value.
+	 *
+	 * @param mixed $value Value.
+	 * @return string
+	 */
+	private static function sanitize_text( $value ) {
+		return is_scalar( $value ) ? sanitize_text_field( (string) $value ) : '';
+	}
+
+	/**
+	 * An http(s) address, from any value.
+	 *
+	 * @param mixed $value Value.
+	 * @return string
+	 */
+	private static function sanitize_url( $value ) {
+		return is_string( $value ) ? esc_url_raw( $value, [ 'http', 'https' ] ) : '';
+	}
+
+	/**
+	 * Category slugs, from any value.
+	 *
+	 * @param mixed $slugs Value.
+	 * @return string[]
+	 */
+	private static function sanitize_slugs( $slugs ) {
+		$slugs = array_filter( (array) $slugs, 'is_string' );
+
+		return array_values( array_unique( array_filter( array_map( 'sanitize_key', $slugs ), 'strlen' ) ) );
+	}
+
+	/**
+	 * One category of the library, with only the fields the library's sidebar reads.
+	 *
+	 * @param mixed $category Category from the library API.
+	 * @return array|null Null when it has no name.
+	 */
+	private static function sanitize_category( $category ) {
+		$name = is_object( $category ) ? sanitize_key( $category->name ?? '' ) : '';
+
+		if ( '' === $name ) {
+			return null;
+		}
+
+		$label = self::sanitize_text( $category->label ?? '' );
+
+		return [
+			'name'	=> $name,
+			'label'	=> '' === $label ? $name : $label,
+			'count'	=> self::sanitize_number( $category->count ?? 0 ),
+		];
+	}
+
+	/**
+	 * One template of the library, with only the fields the library reads.
+	 *
+	 * @param mixed $template Template from the library API.
+	 * @return object|null Null when it has no ID.
+	 */
+	private static function sanitize_template( $template ) {
+		$id = is_object( $template ) ? self::sanitize_number( $template->ID ?? 0 ) : 0;
+
+		if ( ! $id ) {
+			return null;
+		}
+
+		$keywords = is_array( $template->keywords ?? null ) ? $template->keywords : [];
+
+		return (object) [
+			'ID'				=> $id,
+			'title'				=> self::sanitize_text( $template->title ?? '' ),
+			'category'			=> self::sanitize_slugs( $template->category ?? [] ),
+			'keywords'			=> array_values( array_filter( array_map( [ __CLASS__, 'sanitize_text' ], $keywords ), 'strlen' ) ),
+			'thumbnail'			=> self::sanitize_url( $template->thumbnail ?? '' ),
+			'preview_url'		=> self::sanitize_url( $template->preview_url ?? '' ),
+			'original_content'	=> self::sanitize_markup( $template->original_content ?? '' ),
+		];
+	}
+
+	/**
+	 * A template's markup, limited to what the current user may save. WordPress filters the posts of
+	 * users without unfiltered_html the same way: wp_kses_post() cleans the HTML and, through
+	 * filter_block_content(), every block attribute. For the others it is left alone: the filter drops
+	 * styles blocks use, such as box-shadow, and the editor would then report those blocks as invalid.
+	 *
+	 * @param mixed $markup Markup from the library API.
+	 * @return string
+	 */
+	private static function sanitize_markup( $markup ) {
+		if ( ! is_string( $markup ) ) {
+			return '';
+		}
+
+		return current_user_can( 'unfiltered_html' ) ? $markup : wp_kses_post( $markup );
+	}
+
+	/**
 	 * Whether a template is tagged "pro" in the library.
 	 *
-	 * @param object $template Template from the library API.
+	 * @param object $template Template from sanitize_template().
 	 * @return bool
 	 */
 	private static function is_pro_template( $template ) {
-		return isset( $template->category ) && is_array( $template->category ) && in_array( 'pro', $template->category, true );
+		return in_array( 'pro', $template->category, true );
 	}
 
 	/**
@@ -473,13 +682,13 @@ class Templates {
 				'fields'	=> 'ID,category,original_content',
 			] );
 
-			if ( ! $body || ! isset( $body->patterns ) || ! is_array( $body->patterns ) ) {
+			if ( ! self::has_templates( $body ) ) {
 				return null;
 			}
 
 			foreach ( $body->patterns as $template ) {
-				if ( isset( $template->ID ) && absint( $template->ID ) === $pattern_id ) {
-					return $template;
+				if ( self::sanitize_number( $template->ID ?? 0 ) === $pattern_id ) {
+					return self::sanitize_template( $template );
 				}
 			}
 
@@ -525,8 +734,9 @@ class Templates {
 	 */
 	private static function request_args() {
 		return [
-			'timeout'		=> 15,
-			'user-agent'	=> 'CarouselBlock/' . BICB_VERSION,
+			'timeout'				=> 15,
+			'limit_response_size'	=> self::MAX_RESPONSE_BYTES,
+			'user-agent'			=> 'CarouselBlock/' . BICB_VERSION,
 		];
 	}
 

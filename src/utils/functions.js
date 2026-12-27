@@ -1,4 +1,4 @@
-import { resolveControls } from '../Components/Common/SwiperControls';
+import { resolveControls, pick, NAV_STYLES, NAV_POSITIONS, PAG_TYPES, PAG_POSITIONS, VERTICAL_TYPES } from '../Components/Common/SwiperControls';
 
 import metadata from '../block.json';
 import { imagesUrl } from './data';
@@ -42,25 +42,18 @@ export const resolveAttributes = attributes => {
 	const { carouselOptions = {}, prevNextSize, prevNextColor, pageSize, pageColor } = attributes;
 	const { navigation, pagination } = metadata.attributes.carouselOptions.default;
 
-	// The second pagination is a Premium option: one saved by the Premium version is kept as it is (never rendered here), and none is added
-	const resolved = resolveControls(carouselOptions, { prevNextSize, prevNextColor, pageSize, pageColor }, { navigation, pagination });
-	carouselOptions?.pagination2 ? (resolved.pagination2 = carouselOptions.pagination2) : delete resolved.pagination2;
-
-	return { ...attributes, source, layout: getLayout(attributes), carousels, carouselOptions: resolved };
+	return { ...attributes, source, layout: getLayout(attributes), carousels, carouselOptions: resolveControls(carouselOptions, { prevNextSize, prevNextColor, pageSize, pageColor }, { navigation, pagination }) };
 };
 
-// Carousel options this version renders, each limited to its free values. Content saved by the Premium version can hold other values or keys; they fall back to the defaults here instead of reaching Swiper
-const pick = (value, list, fallback) => list.includes(value) ? value : fallback;
-
+// The carousel options this plugin has, each limited to the values it can draw. Content saved by the Premium version can hold other values or keys; they fall back to the defaults here instead of reaching Swiper. Only what is displayed changes; the saved content stays as it is
 export const getFreeCarouselOptions = (carouselOptions = {}) => {
 	const { columns, columnGap, isLoop, allowTouchMove, speed, effect, keyboard = {}, autoplayOptions = {}, navigation = {}, pagination = {} } = carouselOptions || {};
 	const { enabled, delay, disableOnInteraction, pauseOnMouseEnter } = autoplayOptions || {};
 	const { style, position: navPosition, inside, inDesktop: navInDesktop, inTablet: navInTablet, inMobile: navInMobile, size: navSize, iconSize, colors: navColors, hoverColors, nextColors, nextHoverColors, labels, splitGap, borderWidth } = navigation || {};
-	const { type, mobileType, position: pagPosition, align, clickable, inDesktop: pagInDesktop, inTablet: pagInTablet, inMobile: pagInMobile, size: pagSize, colors: pagColors, border, inside: pagInside, direction, barWidth } = pagination || {};
-	const freePagTypes = ['bullets', 'pills', 'fraction', 'progressbar'];
-	const pagType = pick(type, freePagTypes, 'bullets');
-	// A Premium type (thumbs, tabs, numbers) falls back to bullets: its saved size is a card size, not a dot size, so it falls back too
-	const size = freePagTypes.includes(type) ? pagSize : undefined;
+	const { type, mobileType, position: pagPosition, align, clickable, inDesktop: pagInDesktop, inTablet: pagInTablet, inMobile: pagInMobile, size: pagSize, colors: pagColors, border, inside: pagInside, direction } = pagination || {};
+	const pagType = pick(type, PAG_TYPES, 'bullets');
+	// An unknown type falls back to bullets: its saved size isn't a dot size, so it falls back too
+	const size = PAG_TYPES.includes(type) ? pagSize : undefined;
 
 	return {
 		columns,
@@ -72,17 +65,17 @@ export const getFreeCarouselOptions = (carouselOptions = {}) => {
 		autoplayOptions: { enabled, delay, disableOnInteraction, pauseOnMouseEnter },
 		keyboard: { enabled: keyboard?.enabled, onlyInViewport: keyboard?.onlyInViewport },
 		navigation: {
-			style: pick(style, ['plain', 'circle', 'square'], 'plain'),
-			position: pick(navPosition, ['sides-inside', 'sides-outside', 'center-split', 'top-left', 'top-right', 'bottom-left', 'bottom-center', 'bottom-right'], 'sides-inside'),
+			style: pick(style, NAV_STYLES, 'plain'),
+			position: pick(navPosition, NAV_POSITIONS, 'sides-inside'),
 			inside, inDesktop: navInDesktop, inTablet: navInTablet, inMobile: navInMobile, size: navSize, iconSize, colors: navColors, hoverColors, nextColors, nextHoverColors, labels, splitGap, borderWidth
 		},
 		pagination: {
 			type: pagType,
-			mobileType: pick(mobileType, freePagTypes, ''), // Empty = the same type on phones
-			position: pick(pagPosition, ['bottom-inside', 'bottom-outside', 'top-outside', 'left-center', 'right-center'], 'bottom-inside'),
+			mobileType: pick(mobileType, PAG_TYPES, ''), // Empty = the same type on phones
+			position: pick(pagPosition, PAG_POSITIONS, 'bottom-inside'),
 			// Bullets and pills can stack into a column (left/right-center always stack them); fraction and progress bar stay a row
-			direction: ['bullets', 'pills'].includes(pagType) ? pick(direction, ['horizontal', 'vertical'], 'horizontal') : 'horizontal',
-			inside: pagInside, align, clickable, inDesktop: pagInDesktop, inTablet: pagInTablet, inMobile: pagInMobile, size, colors: pagColors, border, barWidth
+			direction: VERTICAL_TYPES.includes(pagType) ? pick(direction, ['horizontal', 'vertical'], 'horizontal') : 'horizontal',
+			inside: pagInside, align, clickable, inDesktop: pagInDesktop, inTablet: pagInTablet, inMobile: pagInMobile, size, colors: pagColors, border
 		}
 	};
 };

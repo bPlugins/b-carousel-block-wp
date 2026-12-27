@@ -37,9 +37,9 @@ const Options = ({ attributes, setAttributes, updateOptions }) => {
 				<RangeControl value={delay} onChange={val => updateOptions('autoplayOptions', val, 'delay')} min={0} max={10} step={.05} />
 				<small>{__('Smaller delay will be autoplay faster', 'b-carousel-block')}</small>
 
-				<ToggleControl className='mt20' label={__('Disable on Interaction', 'b-carousel-block')} checked={!!disableOnInteraction} onChange={val => updateOptions('autoplayOptions', val, 'disableOnInteraction')} />
+				<ToggleControl className='bPlMT20' label={__('Disable on Interaction', 'b-carousel-block')} checked={!!disableOnInteraction} onChange={val => updateOptions('autoplayOptions', val, 'disableOnInteraction')} />
 
-				<ToggleControl className='mt10' label={__('Pause on Mouse Enter', 'b-carousel-block')} checked={!!pauseOnMouseEnter} onChange={val => updateOptions('autoplayOptions', val, 'pauseOnMouseEnter')} />
+				<ToggleControl className='bPlMT10' label={__('Pause on Mouse Enter', 'b-carousel-block')} checked={!!pauseOnMouseEnter} onChange={val => updateOptions('autoplayOptions', val, 'pauseOnMouseEnter')} />
 				<small>{__('If \'Disable on Interaction\' is also enabled, it will stop autoplay instead of pause', 'b-carousel-block')}</small>
 			</>}
 
@@ -77,7 +77,7 @@ const Options = ({ attributes, setAttributes, updateOptions }) => {
 
 		<PanelBody title={__('Keyboard', 'b-carousel-block')} {...panelBodyIF}>
 			<ToggleControl label={__('Enable Slide on Arrow Keys', 'b-carousel-block')} checked={!!keyboard.enabled} onChange={val => updateOptions('keyboard', val, 'enabled')} />
-			{keyboard.enabled && <ToggleControl className='mt10' label={__('Only When in View', 'b-carousel-block')} checked={false !== keyboard.onlyInViewport} onChange={val => updateOptions('keyboard', val, 'onlyInViewport')} />}
+			{keyboard.enabled && <ToggleControl className='bPlMT10' label={__('Only When in View', 'b-carousel-block')} checked={false !== keyboard.onlyInViewport} onChange={val => updateOptions('keyboard', val, 'onlyInViewport')} />}
 			<small>{__('Left and right (or up and down when vertical) arrow keys move the slides on the frontend. Keep "Only When in View" on when the page has several carousels.', 'b-carousel-block')}</small>
 		</PanelBody>
 	</>

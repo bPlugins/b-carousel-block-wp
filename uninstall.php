@@ -13,6 +13,12 @@ if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
 	exit;
 }
 
+// Freemius Lite: remove the opt-in data it stored for this plugin (whatever the setting below). Nothing is sent anywhere.
+if ( file_exists( __DIR__ . '/vendor/freemius-lite/inc/Uninstall.php' ) ) {
+	require_once __DIR__ . '/vendor/freemius-lite/inc/Uninstall.php';
+	fs_lite_uninstall( 'b-carousel-block' );
+}
+
 // Everything the plugin stores is in bicbOptions. Earlier versions kept the uninstall choice in bicb_options.
 $bicb_options = get_option( 'bicbOptions', false );
 if ( is_array( $bicb_options ) ) {
@@ -45,6 +51,7 @@ foreach ( get_plugins() as $bicb_plugin_file => $bicb_plugin_data ) {
 foreach ( [ 'bicbOptions', 'bicb_options', 'bicbFavoritesTemplates', 'bicb_template_consent', 'bicb_onboarding_editor', 'bicb_onboarding_completed' ] as $bicb_option ) {
 	delete_option( $bicb_option );
 }
+delete_metadata( 'user', 0, 'bicbFavoriteTemplates', '', true ); // Each user's Template Library favorites.
 foreach ( [ 'patterns', 'pages' ] as $bicb_type ) { // Cached template categories and counts.
 	delete_transient( 'bicb_templates_main_' . $bicb_type );
 	delete_transient( 'bicb_templates_counts_' . $bicb_type );

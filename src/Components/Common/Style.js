@@ -5,6 +5,10 @@ import { prefix } from '../../utils/data';
 import { getFreeCarouselOptions } from '../../utils/functions';
 import { getDeviceCSS } from './responsive';
 
+// The rules below reach everything inside the block. When a slide holds another carousel, they must stop at it: its own rules only cover the options it sets.
+// :where() adds no specificity, so custom CSS keeps winning
+const keepOutOfNested = (css, sl) => css.replace(new RegExp(`(${sl}[ :>][^,{}]*?)(::[\\w-]+)?\\s*(?=[,{])`, 'g'), (_match, selector, pseudo = '') => `${selector.trim()}:not(:where(${sl} .wp-block-bicb-carousel *))${pseudo}`);
+
 const Style = ({ attributes, id }) => {
 	const { source, carousels = [], width = {}, height, carouselOptions = {}, alignment = 'center', background, padding, border, radius, isPage, isPrevNext, image = { width: '100%' }, caption = {} } = attributes;
 	const { desktop: dHeight, tablet: tHeight, mobile: mHeight } = height;
@@ -15,9 +19,9 @@ const Style = ({ attributes, id }) => {
 	const mainSl = `#${id}`;
 	const sliderSl = `${mainSl} .bicbSlider`;
 	const carouselSl = `${mainSl} .${prefix}`;
-	const defaultSl = `${mainSl} .${prefix}.default`;
-	const itemSl = `${carouselSl} .carouselItem`;
-	const captionSl = `${itemSl} .caption`;
+	const defaultSl = `${mainSl} .${prefix}.bicbDefault`;
+	const itemSl = `${carouselSl} .bicbCarouselItem`;
+	const captionSl = `${itemSl} .bicbCaption`;
 
 	const tabWidth = width?.tablet || width?.desktop;
 	const mobWidth = width?.mobile || tabWidth
@@ -34,7 +38,7 @@ const Style = ({ attributes, id }) => {
 	const itemPadding = { tablet: [], mobile: [] }; // Per-device item padding: the base value stays in the item's rule, tablet/mobile go into the media queries
 	const itemCSS = carousels.map((carousel, index) => {
 		const { background, padding, border, radius } = carousel || {};
-		const itemSl = `${carouselSl} .carouselItem${index}${isBlocks ? '.content' : ''}`;
+		const itemSl = `${carouselSl} .bicbCarouselItem${index}${isBlocks ? '.bicbContent' : ''}`;
 		const paddingCSS = isBlocks ? getDeviceCSS(padding, boxPadding) : {};
 		const frame = [getBorderBoxCSS(border), isValidCSS('border-radius', getBoxCSS(radius))];
 		const css = (isBlocks ? [getBackgroundCSS(background) || '', paddingCSS.desktop, ...frame] : frame).join(' ').trim();
@@ -56,9 +60,12 @@ const Style = ({ attributes, id }) => {
 		...itemPadding[device]
 	].filter(Boolean).join(' ');
 
+	const hasNested = carousels.some(item => String(item?.contentHtml || '').includes('wp-block-bicb-carousel'));
+	const scope = css => hasNested ? keepOutOfNested(css, mainSl) : css;
+
 	return <>
 		<style dangerouslySetInnerHTML={{
-			__html: `
+			__html: scope(`
 			${getTypoCSS('', typo).googleFontLink}
 			${getTypoCSS(`${captionSl} p`, typo).styles}
 
@@ -79,13 +86,13 @@ const Style = ({ attributes, id }) => {
 				${isValidCSS('height', desHeight)}
 			}
 
-			${carouselSl} .swiper-wrapper .swiper-slide .image img{
+			${carouselSl} .swiper-wrapper .swiper-slide .bicbImage img{
 				${isValidCSS('width', 0 === parseInt(image?.width) ? 'auto' : image?.width)}
 			}
 			${captionSl} {
 				justify-content: ${'right' === textAlign ? 'end' : 'left' === textAlign ? 'start' : 'center'};
 			}
-			${captionSl}.onImage {
+			${captionSl}.bicbOnImage {
 				align-items: end;
 				${getBackgroundCSS(overlay)};
 			}
@@ -118,7 +125,7 @@ const Style = ({ attributes, id }) => {
 				}
 				${getDeviceRules('mobile')}
 			}
-			`.replace(/\s+/g, ' ')
+			`.replace(/\s+/g, ' '))
 		}} />
 	</>
 }

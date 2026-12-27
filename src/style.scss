@@ -14,11 +14,11 @@ $primaryColor: #146ef5;
 	}
 
 	.bicbCarousel {
-		.carouselItem {
+		.bicbCarouselItem {
 			height: 100%;
 			position: relative;
 
-			.image {
+			.bicbImage {
 				width: 100%;
 				height: 100%;
 				display: inline-flex;
@@ -32,14 +32,14 @@ $primaryColor: #146ef5;
 				}
 			}
 
-			.caption {
+			.bicbCaption {
 				display: flex;
 
 				a {
 					text-decoration: none;
 				}
 
-				&.onImage {
+				&.bicbOnImage {
 					width: 100%;
 					height: 100%;
 					position: absolute;
@@ -54,7 +54,7 @@ $primaryColor: #146ef5;
 			}
 		}
 
-		&.default {
+		&.bicbDefault {
 			// Block, not inline-block: an inline box sits on the text baseline and leaves a ~7px descender gap under the track
 			display: block;
 			position: relative;
@@ -66,11 +66,11 @@ $primaryColor: #146ef5;
 				height: inherit;
 			}
 
-			.carouselItem {
+			.bicbCarouselItem {
 				width: 100%;
 				display: inline-flex;
 
-				.image {
+				.bicbImage {
 					justify-content: center;
 				}
 			}
@@ -78,7 +78,7 @@ $primaryColor: #146ef5;
 	}
 }
 // Custom Blocks source
-.wp-block-bicb-carousel .bicbCarousel .carouselItem.content {
+.wp-block-bicb-carousel .bicbCarousel .bicbCarouselItem.bicbContent {
 	width: 100%;
 	height: 100%;
 	display: flex;
@@ -90,7 +90,7 @@ $primaryColor: #146ef5;
 		max-width: 100%;
 	}
 
-	&.empty {
+	&.bicbEmpty {
 		min-height: 120px;
 		align-items: center;
 		color: #485781;
@@ -99,4 +99,27 @@ $primaryColor: #146ef5;
 		border: 1px dashed #cbd5e1;
 		border-radius: 8px;
 	}
+}
+
+// A carousel inside a slide starts from the defaults, not from the control sizes and colors it would inherit from the one around it
+.bicbSlider .bicbSlider {
+	--bicb-band-left: initial;
+	--bicb-band-right: initial;
+	--bicb-nav-bg: initial;
+	--bicb-nav-border: initial;
+	--bicb-nav-border-width: initial;
+	--bicb-nav-color: initial;
+	--bicb-nav-hover-bg: initial;
+	--bicb-nav-hover-border: initial;
+	--bicb-nav-hover-color: initial;
+	--bicb-nav-icon-size: initial;
+	--bicb-nav-radius: initial;
+	--bicb-nav-size: initial;
+	--bicb-nav-split-gap: initial;
+	--bicb-pad-bottom: initial;
+	--bicb-pad-top: initial;
+	--bicb-pad-x: initial;
+	--bicb-pag-active: initial;
+	--bicb-pag-color: initial;
+	--bicb-pag-size: initial;
 }

@@ -48,28 +48,28 @@ const ItemSettings = ({ attributes, setAttributes, arrKey, index, setActiveIndex
 	// Layout size of this slide in the canvas (an iframe in WP 6.5+), read before setActiveIndex remounts the carousel. offsetWidth/Height ignore Swiper's 3D effect transforms, unlike getBoundingClientRect
 	const measureSlide = () => {
 		const canvas = document.querySelector('iframe[name="editor-canvas"]')?.contentDocument ?? document;
-		const slide = canvas.querySelector(`#block-${clientId} .carouselItem${index}`);
+		const slide = canvas.querySelector(`#block-${clientId} .bicbCarouselItem${index}`);
 
 		setSlideSize(slide ? { width: Math.round(slide.offsetWidth), height: Math.round(slide.offsetHeight) } : {});
 	}
 
 	if ('blocks' === source) {
 		return <>
-			<Label className='mb5'>{__('Content:', 'b-carousel-block')}</Label>
+			<Label className='bPlMB5'>{__('Content:', 'b-carousel-block')}</Label>
 			<Button variant='secondary' onClick={() => {
 				measureSlide();
 				setActiveIndex && setActiveIndex(index); // Bring this slide into view behind the modal
 				setIsContentOpen(true);
 			}}>{content ? __('Edit Content', 'b-carousel-block') : __('Add Content', 'b-carousel-block')}</Button>
 
-			<Background className='mt20' label={__('Background:', 'b-carousel-block')} value={background} onChange={val => updateCarousel(index, 'background', val)} defaults={{ color: '#0000' }} />
+			<Background className='bPlMT20' label={__('Background:', 'b-carousel-block')} value={background} onChange={val => updateCarousel(index, 'background', val)} defaults={{ color: '#0000' }} />
 
 			<DeviceLabel>{__('Padding:', 'b-carousel-block')}</DeviceLabel>
 			<BoxControl values={getDeviceValue(padding, device) || {}} onChange={val => updateCarousel(index, 'padding', setDeviceValue(padding, device, val))} />
 
-			<BorderBoxControl className='mt20' label={__('Border:', 'b-carousel-block')} value={border} onChange={val => updateCarousel(index, 'border', val)} />
+			<BorderBoxControl className='bPlMT20' label={__('Border:', 'b-carousel-block')} value={border} onChange={val => updateCarousel(index, 'border', val)} />
 
-			<BoxControl className='mt20' label={__('Radius:', 'b-carousel-block')} values={radius} onChange={val => updateCarousel(index, 'radius', val)} />
+			<BoxControl className='bPlMT20' label={__('Radius:', 'b-carousel-block')} values={radius} onChange={val => updateCarousel(index, 'radius', val)} />
 
 			<Notice status='premium' isIcon={true}>{__('A slide title and thumbnail for tabs, numbers and thumbnail pagination, and an accent colour for the pagination and stage tint are available in Carousel Block Pro.', 'b-carousel-block')}</Notice>
 
@@ -80,21 +80,21 @@ const ItemSettings = ({ attributes, setAttributes, arrKey, index, setActiveIndex
 	}
 
 	return <>
-		<Label className='mb5'>{__('Image File:', 'b-carousel-block')}</Label>
+		<Label className='bPlMB5'>{__('Image File:', 'b-carousel-block')}</Label>
 		<InlineDetailMediaUpload value={image} onChange={val => updateCarousel(index, 'image', val)} placeholder={__('Enter Image URL', 'b-carousel-block')} />
 
-		<TextControl className='mt20' label={__('Caption:', 'b-carousel-block')} value={caption} onChange={val => updateCarousel(index, 'caption', val)} />
+		<TextControl className='bPlMT20' label={__('Caption:', 'b-carousel-block')} value={caption} onChange={val => updateCarousel(index, 'caption', val)} />
 
-		<SelectControl className='mt20' label={__('Click Action', 'b-carousel-block')} labelPosition='left' value={action} onChange={val => updateCarousel(index, 'action', val)} options={actions} />
+		<SelectControl className='bPlMT20' label={__('Click Action', 'b-carousel-block')} labelPosition='left' value={action} onChange={val => updateCarousel(index, 'action', val)} options={actions} />
 
-		{'link' === action && <TextControl className='mt20' label={__('Link:', 'b-carousel-block')} value={link} onChange={val => updateCarousel(index, 'link', val)} />}
+		{'link' === action && <TextControl className='bPlMT20' label={__('Link:', 'b-carousel-block')} value={link} onChange={val => updateCarousel(index, 'link', val)} />}
 
-		<BorderBoxControl className='mt20' label={__('Border:', 'b-carousel-block')} value={border} onChange={val => updateCarousel(index, 'border', val)} />
+		<BorderBoxControl className='bPlMT20' label={__('Border:', 'b-carousel-block')} value={border} onChange={val => updateCarousel(index, 'border', val)} />
 
-		<BoxControl className='mt20' label={__('Radius:', 'b-carousel-block')} values={radius} onChange={val => updateCarousel(index, 'radius', val)} />
+		<BoxControl className='bPlMT20' label={__('Radius:', 'b-carousel-block')} values={radius} onChange={val => updateCarousel(index, 'radius', val)} />
 
 		{/* Overrides the carousel's Animation panel for this item */}
-		<div className='mt20'>
+		<div className='bPlMT20'>
 			<ImageAnimationControls value={items[index].animation} onChange={val => updateCarousel(index, 'animation', val)} isItem={true} isCaption={'none' !== (attributes.caption?.display || 'none')} />
 		</div>
 

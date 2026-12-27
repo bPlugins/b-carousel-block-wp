@@ -88,6 +88,17 @@ class Animation{
 	}
 
 	/**
+	 * Whether a slide's content is being rendered now, so a carousel rendered meanwhile is inside that slide.
+	 *
+	 * @since 1.3.1
+	 *
+	 * @return bool
+	 */
+	public static function isRendering(){
+		return self::$depth > 0;
+	}
+
+	/**
 	 * Renders a Custom Blocks item's markup with its animations, the way render.php and the editor's render route both need it.
 	 *
 	 * @since 1.2.4

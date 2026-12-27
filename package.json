@@ -1,6 +1,6 @@
 {
 	"name": "carousel-block",
-	"version": "1.3.0",
+	"version": "1.3.1",
 	"description": " Create stunning responsive carousels effortlessly.",
 	"author": "Wasek Bellah",
 	"license": "GPL-3.0-or-later",
@@ -13,7 +13,7 @@
 		"start": "wp-scripts start --webpack-copy-php",
 		"build": "wp-scripts build --webpack-copy-php",
 		"clean:cache": "rm -rf node_modules/.cache/babel-loader languages/b-carousel-block-js.pot",
-		"i18n-pot": "node ../bpl-tools/i18n/normalize-js-pot.js b-carousel-block && wp i18n make-pot . languages/b-carousel-block.pot --exclude=\"src\" --merge=languages/b-carousel-block-js.pot",
+		"i18n-pot": "node ../bpl-tools/i18n/normalize-js-pot.js b-carousel-block && node src/build-tools/prune-js-pot.js b-carousel-block && wp i18n make-pot . languages/b-carousel-block.pot --exclude=\"src\" --merge=languages/b-carousel-block-js.pot && rm -f languages/b-carousel-block-js.pot",
 		"i18n-json": "wp i18n make-json languages/ --no-purge",
 		"i18n-mo": "wp i18n make-mo languages/",
 		"i18n": "npm run i18n-pot && npm run i18n-json && npm run i18n-mo",
@@ -25,8 +25,8 @@
 		"ship": "bash ../bpl-tools/bin/source-ref.sh check && npm run bundle && bash ../bpl-tools/bin/source-ref.sh stamp && git add -A build languages readme.txt .bpl-tools-ref && (git diff --cached --quiet || git commit -m \"Build $(grep -m1 \"Version:\" index.php | sed -E \"s/.*Version: *//\" | tr -d \"\\r \")\") && git push origin development && npm run push:testing"
 	},
 	"dependencies": {
-		"immer": "^11.2.14",
-		"react-router-dom": "^7.18.7",
+		"immer": "^11.2.26",
+		"react-router-dom": "^7.18.8",
 		"swiper": "^14.5.0"
 	},
 	"devDependencies": {
