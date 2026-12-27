@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-27T06:57:22+00:00\n"
+"POT-Creation-Date: 2026-12-27T09:40:34+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: b-carousel-block\n"
@@ -2679,38 +2679,38 @@ msgstr ""
 
 #: includes/Templates/Templates.php:84
 #: includes/Templates/Templates.php:161
-#: includes/Templates/Templates.php:231
-#: includes/Templates/Templates.php:244
-#: includes/Templates/Templates.php:281
-#: includes/Templates/Templates.php:370
-#: includes/Templates/Templates.php:448
+#: includes/Templates/Templates.php:241
+#: includes/Templates/Templates.php:254
+#: includes/Templates/Templates.php:291
+#: includes/Templates/Templates.php:380
+#: includes/Templates/Templates.php:458
 msgid "Invalid Request"
 msgstr ""
 
 #: includes/Templates/Templates.php:88
 #: includes/Templates/Templates.php:165
-#: includes/Templates/Templates.php:235
-#: includes/Templates/Templates.php:285
-#: includes/Templates/Templates.php:374
-#: includes/Templates/Templates.php:452
+#: includes/Templates/Templates.php:245
+#: includes/Templates/Templates.php:295
+#: includes/Templates/Templates.php:384
+#: includes/Templates/Templates.php:462
 msgid "Insufficient Permissions"
 msgstr ""
 
 #: includes/Templates/Templates.php:105
 #: includes/Templates/Templates.php:189
-#: includes/Templates/Templates.php:264
+#: includes/Templates/Templates.php:274
 msgid "Could not load the templates."
 msgstr ""
 
-#: includes/Templates/Templates.php:250
+#: includes/Templates/Templates.php:260
 msgid "This template cannot be imported here."
 msgstr ""
 
-#: includes/Templates/Templates.php:310
+#: includes/Templates/Templates.php:320
 msgid "Failed to fetch templates"
 msgstr ""
 
-#: includes/Templates/Templates.php:483
+#: includes/Templates/Templates.php:493
 msgid "The Template Library is not connected."
 msgstr ""
 
@@ -2718,7 +2718,7 @@ msgstr ""
 msgid "Carousel Block Pro is active, so the free Carousel Block plugin is paused. Pro includes everything it does, so you can deactivate the free plugin."
 msgstr ""
 
-#: index.php:144
+#: index.php:145
 msgid "Help & Demos"
 msgstr ""
 

@@ -297,11 +297,11 @@ jobs:
           curl -sfS -o /dev/null -w "front page: %{http_code}\n" http://localhost:8888/
           for id in "$DEFAULT_ID" "$SLIDE_ID"; do
             curl -sfSL "http://localhost:8888/?p=$id" > post.html
-            grep -q 'wp-block-bicb-carousel' post.html && grep -q "id='bicbCarousel-" post.html && grep -q 'bicb-attributes=' post.html \
+            grep -q 'wp-block-bicb-carousel' post.html && grep -q "id='bicbCarousel-" post.html && grep -q 'class="bicbSettings"' post.html \
               && echo "bicb/carousel rendered on post $id" \
               || { echo "::error::bicb/carousel did not render its wrapper on smoke post $id"; exit 1; }
           done
-          grep -q 'example.com' post.html || { echo "::error::the slide did not reach the block's bicb-attributes"; exit 1; }
+          grep -q 'example.com' post.html || { echo "::error::the slide did not reach the block's settings"; exit 1; }
           curl -sfS -o /dev/null -w "REST index: %{http_code}\n" "http://localhost:8888/?rest_route=/"
           # block-types needs edit_posts (anonymous requests get 401), so ask as the wp-env admin
           wp eval --user=admin '$r = rest_do_request( new WP_REST_Request( "GET", "/wp/v2/block-types/bicb/carousel" ) ); echo "block type REST: ", $r->get_status(), "\n"; exit( $r->is_error() ? 1 : 0 );'

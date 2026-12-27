@@ -23,7 +23,7 @@ if ( 'blocks' === ( $bicb_attributes['source'] ?? '' ) ) {
 // The overlay layer is a Premium feature: drop whatever the Premium version saved (any shape), so none of its markup reaches the page
 unset( $bicb_attributes['overlay'] );
 
-// Shortcodes in captions: WordPress runs them in the finished page only where it allows the attribute, and it doesn't know bicb-attributes
+// Shortcodes in captions: WordPress would not run them inside the settings printed below
 foreach ( $bicb_attributes['carousels'] as $bicbIndex => $bicbCarousel ) {
 	if ( is_string( $bicbCarousel['caption'] ?? null ) ) {
 		$bicb_attributes['carousels'][ $bicbIndex ]['caption'] = do_shortcode( $bicbCarousel['caption'] );
@@ -37,10 +37,16 @@ array_walk_recursive( $bicb_attributes, function ( &$bicbValue, $bicbKey ) {
 	}
 } );
 
-// bicb-attributes, not data-*: WordPress removes the name from HTML typed by those authors, so the view script knows this data comes from here
+// The settings go in a script tag: WordPress removes script tags from HTML typed by those authors, and an attribute could be written by its Interactivity API (data-wp-bind), so the view script knows this data comes from here.
+// "[" is escaped inside the strings, so WordPress doesn't run shortcodes in the finished JSON. With JSON_HEX_QUOT every second part between quotes is the inside of a string
+$bicbJson = explode( '"', (string) wp_json_encode( $bicb_attributes, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT ) );
+foreach ( $bicbJson as $bicbIndex => $bicbPart ) {
+	if ( 1 === $bicbIndex % 2 ) {
+		$bicbJson[ $bicbIndex ] = str_replace( '[', '\u005b', $bicbPart );
+	}
+}
 ?>
 <div
 	<?php echo get_block_wrapper_attributes(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped internally by get_block_wrapper_attributes(). ?>
 	id='<?php echo esc_attr( $bicb_id ); ?>'
-	bicb-attributes='<?php echo esc_attr( wp_json_encode( $bicb_attributes ?? [], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT ) ); ?>'
-></div>
+><?php wp_print_inline_script_tag( implode( '"', $bicbJson ), [ 'type' => 'application/json', 'class' => 'bicbSettings' ] ); ?></div>

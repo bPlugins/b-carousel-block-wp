@@ -204,6 +204,16 @@ class Templates {
 				unset( $template->original_content );
 			}
 
+			// The library draws a template without a thumbnail from its markup, so its images become the bundled
+			// placeholders first: opening the library loads no image from another site. Importing doesn't use this copy.
+			if ( isset( $template->original_content ) ) {
+				try {
+					$template->original_content = Image::instance()->maybe_import_images( $template->original_content, self::image_hosts(), false );
+				} catch ( \Throwable $th ) {
+					unset( $template->original_content );
+				}
+			}
+
 			$templates[] = $template;
 		}
 

@@ -8,11 +8,14 @@ import { resolveAttributes } from '../../utils/functions';
 
 export const blockSelector = '.wp-block-bicb-carousel';
 
-// render.php prints the settings in `bicb-attributes`. WordPress removes that name from the HTML of authors without unfiltered_html, so only the plugin can have written it and its slide HTML can be trusted.
-// Any author can type a `data-attributes` (the name used up to 1.3.0, still in cached pages), so slide HTML from there is cleaned first
+// render.php prints the settings in a script tag right inside the block. WordPress removes script tags from the HTML of authors without unfiltered_html, so only the plugin can have written it and its slide HTML can be trusted.
+// An attribute can't be trusted, whatever its name: any author can type a `data-attributes` (used up to 1.3.0, still in cached pages), and the Interactivity API writes any attribute from a typed `data-wp-bind`. So slide HTML from there is cleaned first
+const getSettings = el => [...el.children].find(child => 'SCRIPT' === child.tagName && child.classList.contains('bicbSettings'));
+
 const readAttributes = el => {
-	if (el.hasAttribute('bicb-attributes')) {
-		return JSON.parse(el.getAttribute('bicb-attributes'));
+	const settings = getSettings(el);
+	if (settings) {
+		return JSON.parse(settings.textContent);
 	}
 
 	const attributes = JSON.parse(el.getAttribute('data-attributes'));
@@ -33,19 +36,24 @@ let copies = 0;
 export const mountCarousels = (root, { isBackend = false, device } = {}) => {
 	const roots = [];
 
-	root.querySelectorAll(`${blockSelector}[bicb-attributes], ${blockSelector}[data-attributes]`).forEach(el => {
+	root.querySelectorAll(blockSelector).forEach(el => {
+		if (!getSettings(el) && !el.hasAttribute('data-attributes')) {
+			return; // Already started, or not printed by this block
+		}
+
 		let attributes;
 		try {
 			attributes = resolveAttributes(readAttributes(el)); // Fills source/layout for blocks saved before those selectors existed
 		} catch {
 			return; // Broken data must not stop the other carousels
 		}
-		el.removeAttribute('bicb-attributes');
+		getSettings(el)?.remove();
 		el.removeAttribute('data-attributes');
 
-		// A slide shown twice (Masonry's loop copies) holds the same carousel twice; the styles go by id
-		if (1 < el.ownerDocument.querySelectorAll(`[id="${el.id}"]`).length) {
-			el.id = `${el.id}-copy${++copies}`;
+		// The styles go by id, so it has to be a plain one (typed HTML can hold anything) and the only one on the page (Masonry's loop copies hold the same carousel twice)
+		const id = /^[a-z][\w-]*$/i.test(el.id) ? el.id : 'bicbCarousel';
+		if (id !== el.id || 1 < el.ownerDocument.querySelectorAll(`[id="${id}"]`).length) {
+			el.id = `${id}-copy${++copies}`;
 		}
 
 		const reactRoot = createRoot(el);

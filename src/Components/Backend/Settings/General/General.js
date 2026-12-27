@@ -177,9 +177,7 @@ const General = ({ attributes, setAttributes, activeIndex, setActiveIndex, updat
 	</>
 }
 export default withSelect((select) => {
-	const { getDeviceType } = select('core/editor');
-
 	return {
-		device: getDeviceType()?.toLowerCase()
+		device: select('core/editor')?.getDeviceType?.()?.toLowerCase() || 'desktop' // The Widgets screen has no core/editor
 	}
 })(General);
