@@ -99,6 +99,17 @@ class Animation{
 	}
 
 	/**
+	 * How many slides the block rendered now is inside of.
+	 *
+	 * @since 1.3.1
+	 *
+	 * @return int
+	 */
+	public static function getDepth(){
+		return self::$depth;
+	}
+
+	/**
 	 * Renders a Custom Blocks item's markup with its animations, the way render.php and the editor's render route both need it.
 	 *
 	 * @since 1.2.4

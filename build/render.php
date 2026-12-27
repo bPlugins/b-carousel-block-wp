@@ -1,6 +1,9 @@
 <?php
 if ( !defined( 'ABSPATH' ) ) { exit; }
 
+// Too many carousels inside each other: every level multiplies the size of the page
+if ( \BICB\Animation::getDepth() > \BICB\Slides::MAX_DEPTH ) { return; }
+
 $bicb_id = wp_unique_id( 'bicbCarousel-' );
 $bicb_attributes = $attributes; // A copy, so the block attributes WordPress passes in stay untouched
 

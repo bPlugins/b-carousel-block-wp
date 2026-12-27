@@ -92,11 +92,11 @@ export const welcomeInfo = (adminUrl) => ({
 	},
 	changelogs: [
 		{
-			version: '1.3.1 - 27 Dec 2026',
+			version: '1.3.1 - 28 Dec 2026',
 			type: 'fix',
 			list: [
 				'<strong>Security:</strong> Slide text and template data are cleaned before they are shown or saved.',
-				'<strong>Fix:</strong> A carousel inside another carousel&#39;s slide now works.',
+				'<strong>Fix:</strong> A carousel inside another carousel&#39;s slide now works, up to five levels deep.',
 				'<strong>Fix:</strong> The block no longer stops with an error on the Widgets screen.',
 				'<strong>Fix:</strong> The notice asking you to confirm your email can be closed.',
 				'<strong>Privacy:</strong> Images of an imported template are copied to your Media Library, or replaced with a bundled placeholder. Template previews show placeholders.',

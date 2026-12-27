@@ -208,9 +208,9 @@ You can post your questions on the [support forum here](https://wordpress.org/su
 
 == Changelog ==
 
-= 1.3.1 - 27 Dec 2026 =
+= 1.3.1 - 28 Dec 2026 =
 * **Security:** Slide text and template data are cleaned before they are shown or saved.
-* **Fix:** A carousel inside another carousel's slide now works.
+* **Fix:** A carousel inside another carousel's slide now works, up to five levels deep.
 * **Fix:** The block no longer stops with an error on the Widgets screen.
 * **Fix:** The notice asking you to confirm your email can be closed.
 * **Privacy:** Images of an imported template are copied to your Media Library, or replaced with a bundled placeholder. Template previews show placeholders.
