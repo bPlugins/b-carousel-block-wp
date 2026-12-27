@@ -211,7 +211,9 @@ You can post your questions on the [support forum here](https://wordpress.org/su
 = 1.3.1 - 27 Dec 2026 =
 * **Security:** Slide text and template data are cleaned before they are shown or saved.
 * **Fix:** A carousel inside another carousel's slide now works.
-* **Privacy:** Images of an imported template are copied to your Media Library, or replaced with a bundled placeholder.
+* **Fix:** The block no longer stops with an error on the Widgets screen.
+* **Fix:** The notice asking you to confirm your email can be closed.
+* **Privacy:** Images of an imported template are copied to your Media Library, or replaced with a bundled placeholder. Template previews show placeholders.
 * **Update:** Template Library favorites are saved for each user.
 * **Update:** Slide, arrow and pagination classes also have `bicb` names. The old names stay, so your custom CSS keeps working.
 * **Update:** Code of Pro-only arrow and pagination styles removed from the free plugin, for smaller scripts and styles.

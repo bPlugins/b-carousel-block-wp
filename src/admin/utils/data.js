@@ -97,7 +97,9 @@ export const welcomeInfo = (adminUrl) => ({
 			list: [
 				'<strong>Security:</strong> Slide text and template data are cleaned before they are shown or saved.',
 				'<strong>Fix:</strong> A carousel inside another carousel&#39;s slide now works.',
-				'<strong>Privacy:</strong> Images of an imported template are copied to your Media Library, or replaced with a bundled placeholder.',
+				'<strong>Fix:</strong> The block no longer stops with an error on the Widgets screen.',
+				'<strong>Fix:</strong> The notice asking you to confirm your email can be closed.',
+				'<strong>Privacy:</strong> Images of an imported template are copied to your Media Library, or replaced with a bundled placeholder. Template previews show placeholders.',
 				'<strong>Update:</strong> Template Library favorites are saved for each user.',
 				'<strong>Update:</strong> Slide, arrow and pagination classes also have <code>bicb</code> names. The old names stay, so your custom CSS keeps working.',
 				'<strong>Update:</strong> Code of Pro-only arrow and pagination styles removed from the free plugin, for smaller scripts and styles.',

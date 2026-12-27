@@ -60,6 +60,7 @@ if ( function_exists( 'bicb_fs' ) || $bicb_pro_is_active() ) {
 	require_once BICB_DIR_PATH . 'includes/Patterns.php';
 	require_once BICB_DIR_PATH . 'includes/RenderApi.php';
 	require_once BICB_DIR_PATH . 'includes/Animation.php';
+	require_once BICB_DIR_PATH . 'includes/Slides.php';
 	require_once BICB_DIR_PATH . 'includes/Layers.php';
 	require_once BICB_DIR_PATH . 'includes/Templates/Templates.php';
 	require_once BICB_DIR_PATH . 'includes/Options.php';

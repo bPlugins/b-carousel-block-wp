@@ -25,14 +25,14 @@ class BlocksTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * Reads the bicb-attributes JSON, printed with single quotes.
+	 * Reads the settings JSON, printed in a script tag inside the block.
 	 *
 	 * @param string $html HTML.
 	 * @return array
 	 */
 	private function attributes( $html ) {
-		$this->assertSame( 1, preg_match( "/bicb-attributes='([^']*)'/", $html, $m ), 'bicb-attributes is printed' );
-		$attributes = json_decode( html_entity_decode( $m[1], ENT_QUOTES ), true );
+		$this->assertSame( 1, preg_match( '#<script\b[^>]*\bbicbSettings\b[^>]*>(.*?)</script>#s', $html, $m ), 'The settings are printed' );
+		$attributes = json_decode( $m[1], true );
 		$this->assertIsArray( $attributes );
 		return $attributes;
 	}
@@ -96,9 +96,9 @@ class BlocksTest extends WP_UnitTestCase {
 			]
 		);
 
-		$this->assertStringNotContainsString( '<script', $html );
+		$this->assertSame( 1, substr_count( $html, '<script' ), 'Only the settings tag' );
 		$this->assertStringNotContainsString( 'href=', $html, 'No link is printed server-side; the view script sanitizes it' );
-		$this->assertSame( 1, substr_count( $html, "bicb-attributes='" ) );
+		$this->assertSame( 1, substr_count( $html, 'class="bicbSettings"' ) );
 
 		$attributes = $this->attributes( $html );
 		$this->assertSame( $title, $attributes['carousels'][0]['title'], 'The value survives as data, not markup' );
@@ -118,10 +118,43 @@ class BlocksTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * The view script trusts bicb-attributes, so HTML typed by an author without unfiltered_html must not be able to carry it.
+	 * The view script trusts the settings script, so HTML typed by an author without unfiltered_html must not be able to carry one.
 	 */
-	public function test_authors_cannot_type_the_attribute() {
-		$this->assertStringNotContainsString( 'bicb-attributes', wp_kses_post( '<div class="wp-block-bicb-carousel" bicb-attributes="{}">x</div>' ) );
+	public function test_authors_cannot_type_the_settings() {
+		$this->assertStringNotContainsString( '<script', wp_kses_post( '<div class="wp-block-bicb-carousel"><script type="application/json" class="bicbSettings">{}</script></div>' ) );
+	}
+
+	/**
+	 * A shortcode name in the settings stays text, so it can't break the JSON when WordPress runs shortcodes on the page.
+	 */
+	public function test_shortcodes_do_not_run_inside_the_settings() {
+		add_shortcode( 'bicb_test', static function () {
+			return '"broken"';
+		} );
+		$html = do_shortcode( $this->render( [ 'carousels' => [ [ 'title' => 'A [bicb_test] title' ] ] ] ) );
+		remove_shortcode( 'bicb_test' );
+
+		$this->assertSame( 'A [bicb_test] title', $this->attributes( $html )['carousels'][0]['title'] );
+	}
+
+	/**
+	 * Blocks inside slides, also in a carousel inside a slide, are cleaned like the blocks around them when WordPress cleans the content.
+	 */
+	public function test_slide_blocks_are_cleaned_with_the_content() {
+		$block  = static function ( $name, $attrs ) {
+			return serialize_blocks( [ [ 'blockName' => $name, 'attrs' => $attrs, 'innerBlocks' => [], 'innerHTML' => '', 'innerContent' => [] ] ] );
+		};
+		$evil   = $block( 'test/raw', [ 'text' => 'Kept <img src=x onerror=alert(1)>' ] );
+		$nested = $block( 'bicb/carousel', [ 'source' => 'blocks', 'carousels' => [ [ 'content' => $evil ] ] ] );
+
+		foreach ( [ $evil, $nested ] as $slide ) {
+			$saved = wp_kses_post( $block( 'bicb/carousel', [ 'source' => 'blocks', 'carousels' => [ [ 'content' => $slide ] ], 'overlay' => [ 'content' => $evil ] ] ) );
+			$attrs = parse_blocks( $saved )[0]['attrs'];
+
+			$this->assertStringNotContainsString( 'onerror', $saved );
+			$this->assertStringContainsString( 'Kept', $attrs['carousels'][0]['content'] );
+			$this->assertStringContainsString( 'Kept', $attrs['overlay']['content'] );
+		}
 	}
 
 	/**
